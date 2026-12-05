@@ -2,6 +2,14 @@
 
 Laravel Go está en beta desde el 2 de diciembre de 2026. Antes de la versión 1.0 la API puede cambiar. Consulta la documentación oficial antes de escribir código.
 
+## Documentación instalada
+
+El módulo trae la documentación de la versión en uso (`go.laravel.com` v0.2.0). Tiene prioridad sobre la web:
+
+```
+docker compose exec backend sh -c 'ls $(go list -m -f "{{.Dir}}" go.laravel.com)/docs'
+```
+
 ## Documentación oficial
 
 - [Anuncio](https://laravel.com/blog/introducing-laravel-for-go)

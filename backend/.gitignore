@@ -1,0 +1,4 @@
+/app
+.env
+/storage/framework/air
+/storage/framework/air-queue

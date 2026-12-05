@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+storage/logs
+storage/framework
+/app
+*.exe

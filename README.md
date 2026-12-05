@@ -6,7 +6,17 @@ Es un proyecto para experimentar con **Laravel Go** (beta).
 
 ## Estado
 
-En diseño. Todavía no hay código: el siguiente paso es el [paso 0](https://github.com/LukasGarrido/vigilante/issues/1).
+Proyecto base creado: API en Laravel Go y frontend en React, todavía sin funcionalidad propia. El siguiente paso es el [paso 1](https://github.com/LukasGarrido/vigilante/issues/2).
+
+## Arrancar
+
+Solo necesitas Docker Desktop.
+
+```powershell
+docker compose up -d --build
+```
+
+Abre <http://localhost:5173>. Más detalles en [Entorno](docs/05-entorno.md).
 
 ## Qué se quiere probar
 
@@ -20,7 +30,13 @@ En diseño. Todavía no hay código: el siguiente paso es el [paso 0](https://gi
 
 ## Stack
 
-Laravel Go · Inertia + React + TypeScript · Tailwind · PostgreSQL · Docker
+| Carpeta | Contenido |
+|---|---|
+| `backend/` | API en Laravel Go, con PostgreSQL |
+| `frontend/` | React + TypeScript + Vite + Tailwind |
+| `docs/` | Documentación |
+
+Cada lado tiene sus dependencias y su `Dockerfile`. Todo se levanta con `compose.yaml`.
 
 ## Documentación
 

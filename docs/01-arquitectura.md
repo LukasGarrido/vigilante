@@ -4,8 +4,8 @@
 
 | Pieza | Elección |
 |---|---|
-| Backend | Laravel Go (beta), Go 1.27 o superior |
-| Frontend | Inertia + React + TypeScript + Tailwind (el que trae un proyecto nuevo) |
+| Backend | API JSON en Laravel Go (beta), Go 1.27 o superior |
+| Frontend | React + TypeScript + Vite + Tailwind, proyecto independiente |
 | Base de datos | PostgreSQL |
 | Colas | driver `database` (sin Redis al empezar) |
 | Tiempo real | servidor WebSocket compatible con Reverb + Echo |
@@ -13,48 +13,56 @@
 
 ## Procesos
 
-Un solo código que arranca en varios modos:
-
 ```
- navegador ──HTTP──▶ web ──────┐
-     ▲                         │
-     └──WebSocket── reverb ◀───┤ eventos
-                               │
+ navegador ──▶ frontend ──/api, /broadcasting──▶ backend ──┐
+     ▲        (React)                                      │
+     └──WebSocket── reverb ◀───────────────────────────────┤ eventos
+                                                           │
  scheduler ──cada minuto──▶ sites:check ──▶ PostgreSQL
-                               │                ▲
-                               └─encola──▶ worker (correos y workflows)
+                                 │              ▲
+                                 └─encola──▶ worker (correos y workflows)
 ```
 
-| Servicio del compose | Qué hace |
-|---|---|
-| `web` | Sirve la aplicación |
-| `worker` | Procesa la cola: correos, broadcasts y workflows |
-| `scheduler` | Dispara `sites:check` cada minuto |
-| `reverb` | Mantiene los WebSockets |
-| `postgres` | Datos, cola y estado de los workflows |
-| `mailpit` | Recibe los correos de desarrollo |
-| `target` | Sitio de prueba que se apaga y enciende |
+El navegador ve un solo origen: el frontend reenvía las peticiones al backend (Vite en desarrollo, nginx en producción). Así no hace falta CORS y el login puede usar cookies.
+
+| Servicio | Qué hace | Estado |
+|---|---|---|
+| `frontend` | Sirve React y reenvía al backend | Creado |
+| `backend` | API | Creado |
+| `worker` | Cola: correos, broadcasts y workflows | Creado |
+| `postgres` | Datos, cola y estado de los workflows | Creado |
+| `scheduler` | Dispara `sites:check` cada minuto | Paso 2 |
+| `mailpit` | Recibe los correos de desarrollo | Paso 4 |
+| `reverb` | Mantiene los WebSockets | Paso 5 |
+| `target` | Sitio de prueba que se apaga y enciende | Paso 1 |
 
 ## Estructura de carpetas
 
-Sigue las convenciones del framework y añade `monitor/`:
+Las carpetas marcadas con `*` se crean en su paso.
 
 ```
-bootstrap/app.go
-routes/            web.go, channels.go
-handlers/sites/    CRUD y panel
-models/            user.go, site.go, check.go, incident.go
-monitor/           probe.go, guard.go, record.go
-commands/          check_sites.go, schedule.go
-events/            site_went_down.go, site_recovered.go
-listeners/         reaccionan a esos eventos
-jobs/              send_alert.go
-workflows/         incident.go
-mails/             site_down.go, site_recovered.go
-policies/          cada usuario ve solo sus sitios
-resources/js/      pages/sites/
-database/          migrations/
-tests/             feature/
+backend/                Laravel Go
+  bootstrap/app.go
+  routes/               web.go, api.go, channels.go
+  handlers/sites/*      CRUD, responde JSON
+  models/               user.go, site.go*, check.go*, incident.go*
+  monitor/*             probe.go, guard.go, record.go
+  commands/             check_sites.go*, schedule.go
+  events/               site_went_down.go*, site_recovered.go*
+  listeners/            reaccionan a esos eventos
+  jobs/                 send_alert.go*
+  workflows/*           incident.go
+  mails/*               site_down.go, site_recovered.go
+  policies/*            cada usuario ve solo sus sitios
+  database/             migrations/
+  tests/                feature/
+frontend/               React
+  src/
+    pages/*             login y panel
+    features/sites/*    componentes, llamadas a la API y tiempo real
+    components/*        piezas compartidas
+docs/
+compose.yaml
 ```
 
 ## Responsabilidades de `monitor/`
@@ -80,4 +88,5 @@ tests/             feature/
 3. **Sin revisiones solapadas.** `WithoutOverlapping()` y un timeout por sitio de unos 10 s. Con 100 sitios caídos y 10 a la vez, una ronda tardaría unos 100 s, así que algunas rondas se saltarán.
 4. **El revisor solo emite eventos.** No sabe de correos ni de workflows: pasar del job (paso 4) al workflow (paso 6) solo cambia el listener.
 5. **Un solo incidente abierto por sitio.** Índice único parcial en la base de datos y `workflow.StartOnce`.
-6. **React con Inertia.** Se evaluó Astro y se descartó: obligaba a escribir endpoints JSON, login y manejo de errores en el cliente sin aportar nada al objetivo del proyecto.
+6. **API y React separados.** Cada lado tiene sus dependencias y su imagen. Se dejó Inertia, que viene con el framework, para ganar orden e independencia; a cambio hay que escribir a mano los endpoints JSON, el login y el manejo de errores en React.
+7. **Sesión y `routes/api.go`.** En Laravel Go, `api.go` no guarda estado. Las rutas con login irán en `web.go` (sesión y CSRF), bajo el prefijo `/api` para que el proxy las reenvíe. Sin probar todavía: se confirma en el paso 5.

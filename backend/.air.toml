@@ -1,0 +1,19 @@
+tmp_dir = "storage/framework/air"
+
+[build]
+include_ext = ["go"]
+include_file = ["go.mod", "go.sum", ".env"]
+exclude_dir = ["public", "storage"]
+delay = 300
+# Los volúmenes montados desde Windows no avisan de los cambios.
+poll = true
+poll_interval = 500
+send_interrupt = true
+kill_delay = "20s"
+
+[log]
+main_only = true
+
+[misc]
+clean_on_exit = true
+startup_banner = ""

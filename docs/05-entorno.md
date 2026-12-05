@@ -1,40 +1,74 @@
 # Entorno de desarrollo
 
+Todo se ejecuta en Docker. Go, Node y el CLI de Laravel van dentro de la imagen de desarrollo.
+
 ## Requisitos
 
-- Go 1.27 o superior
-- Node.js LTS
+- Docker Desktop
 - Git
-- Docker
-- CLI de Laravel
 
-## Instalar el CLI (Windows)
+Tener Go y Node en la máquina es opcional: solo sirve para el autocompletado del editor.
+
+## Arrancar
 
 ```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+docker compose up -d --build
 ```
 
-Se instala en `~/.laravel/bin`. Herd o el instalador antiguo de Composer pueden taparlo en el `PATH`.
+La aplicación queda en <http://localhost:5173> y la API en <http://localhost:8000>. El primer arranque tarda más: instala dependencias, crea `backend/.env` si falta y ejecuta las migraciones.
 
-## Cómo trabajar
+```powershell
+docker compose logs -f
+```
 
-La infraestructura (`postgres`, `mailpit`, `target`) va en Docker y la aplicación se ejecuta en la máquina. El compose completo, con `web`, `worker`, `scheduler` y `reverb`, se va armando según avanzan los [issues](https://github.com/LukasGarrido/vigilante/issues).
+```powershell
+docker compose down
+```
+
+Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los borra.
+
+## Servicios
+
+| Servicio | Qué hace | Puertos (solo en la máquina) |
+|---|---|---|
+| `frontend` | Vite | 5173 |
+| `backend` | Migraciones y servidor | 8000 |
+| `worker` | Worker de cola | ninguno |
+| `postgres` | Base de datos | ninguno |
+
+`scheduler`, `reverb`, `mailpit` y `target` se añaden en sus [issues](https://github.com/LukasGarrido/vigilante/issues).
 
 ## Comandos
 
-Disponibles una vez creado el proyecto (paso 0).
-
 | Comando | Para qué |
 |---|---|
-| `laravel dev` | App, worker de cola y Vite, en `http://127.0.0.1:8000` |
-| `laravel migrate` | Migraciones |
-| `laravel schedule:work` | Scheduler en local |
-| `laravel reverb:start` | WebSockets |
-| `laravel queue:work` | Worker suelto |
-| `go test ./...` | Pruebas |
-| `npm run build` | Compilar el frontend |
-| `go build -o app .` | Compilar el binario |
+| `docker compose exec backend laravel migrate` | Migraciones |
+| `docker compose exec backend laravel list` | Ver los comandos disponibles |
+| `docker compose exec backend go test ./...` | Pruebas del backend |
+| `docker compose exec frontend npm install <paquete>` | Añadir una dependencia del frontend |
+| `docker compose exec frontend npm run build` | Tipos y compilación del frontend |
 
-## Notas de despliegue
+No uses `laravel dev`: esperaba el frontend dentro del proyecto Go. Su trabajo lo hacen los servicios de compose.
 
-El binario no lo contiene todo: `public/` y `storage/` van junto a él (y `bootstrap/ssr/` si se usa SSR). No se encontró documentación sobre Docker en las páginas consultadas, así que el `Dockerfile` es propio.
+## Recarga al guardar
+
+Los volúmenes montados desde Windows no avisan de los cambios, así que Air (`backend/.air.toml`) y Vite los buscan por sondeo.
+
+`node_modules` vive en un volumen de Docker. Para que el editor tenga los tipos, ejecuta `npm ci` dentro de `frontend/` también en la máquina.
+
+## Producción
+
+```powershell
+docker build -t vigilante-backend ./backend
+```
+
+```powershell
+docker build -t vigilante-frontend ./frontend
+```
+
+- El backend necesita `APP_KEY`, `APP_URL` y `DATABASE_URL`. Las migraciones se ejecutan aparte (`migrate --force`).
+- `APP_URL` es la dirección pública del frontend. Con otro host, el backend responde 400.
+- El nginx del frontend espera encontrar el backend como `backend:8000`.
+- El backend ve las peticiones a través de nginx: antes de publicar hay que declarar ese proxy como de confianza.
+
+No hay todavía un compose de producción.

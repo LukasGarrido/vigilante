@@ -4,9 +4,11 @@ Instrucciones para agentes de código que trabajen en este repositorio.
 
 ## Proyecto
 
-Vigilante de sitios web con alertas en vivo, hecho con Laravel Go (beta), Inertia + React, Tailwind y PostgreSQL. Es un proyecto para aprender el framework.
+Vigilante de sitios web con alertas en vivo, con una API en Laravel Go (beta) en `backend/`, un frontend React + Vite + Tailwind en `frontend/` y PostgreSQL. Es un proyecto para aprender el framework.
 
-Estado actual: solo documentación. Actualiza esta línea al crear el proyecto.
+Estado actual: proyecto base creado (paso 0), sin funcionalidad propia todavía.
+
+Todo se ejecuta en Docker: usa `docker compose exec backend` para `go` y `laravel`, y `docker compose exec frontend` para `npm`.
 
 ## Antes de escribir código
 
@@ -17,8 +19,10 @@ Estado actual: solo documentación. Actualiza esta línea al crear el proyecto.
 ## Reglas del proyecto
 
 - La documentación va en español. El código (nombres, archivos, tablas) va en inglés.
-- Sigue las convenciones de carpetas del framework.
-- `monitor/probe.go` no toca la base de datos. `monitor` no envía correos ni conoce los workflows: emite eventos.
+- `backend/` y `frontend/` no comparten código ni dependencias: solo se hablan por HTTP y WebSockets.
+- Dentro de `backend/`, sigue las convenciones de carpetas del framework. Antes de tocarlo, lee [backend/AGENTS.md](backend/AGENTS.md).
+- El backend responde JSON. No uses Inertia ni vistas para la interfaz.
+- `backend/monitor/probe.go` no toca la base de datos. `monitor` no envía correos ni conoce los workflows: emite eventos.
 - Un sitio caído es un resultado, no un `error` de Go.
 - Toda petición a una URL de usuario pasa por el cliente protegido de `monitor`. Nunca uses un cliente HTTP sin ese bloqueo. Ver [docs/04-seguridad.md](docs/04-seguridad.md).
 - Toda consulta de sitios respeta al usuario dueño.
@@ -29,10 +33,8 @@ Estado actual: solo documentación. Actualiza esta línea al crear el proyecto.
 Ver [docs/05-entorno.md](docs/05-entorno.md). Antes de dar algo por terminado:
 
 ```
-gofmt -l .
-go vet ./...
-go test ./...
-npm run build
+docker compose exec backend sh -c 'gofmt -l . && go vet ./... && go test ./...'
+docker compose exec frontend npm run build
 ```
 
 ## Al terminar un cambio
