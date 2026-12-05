@@ -6,7 +6,22 @@ Es un proyecto para experimentar con **Laravel Go** (beta).
 
 ## Estado
 
-Los 6 pasos del plan están implementados: revisión de sitios, panel en vivo y alertas por correo.
+Los 6 pasos del plan están implementados. El sistema funciona completo en el entorno de desarrollo.
+
+### Lo que hace hoy
+
+- Permite registrarse, entrar y guardar URLs; cada usuario ve solo las suyas.
+- Revisa los sitios cada minuto, 10 a la vez.
+- Actualiza el panel en vivo, sin recargar.
+- Si un sitio sigue caído 2 minutos, envía un correo, y otro cuando se recupera.
+- Bloquea las direcciones internas, para que nadie use la app para sondear la red donde corre.
+
+### Lo que todavía no
+
+- **Los correos no salen a internet:** se quedan en Mailpit (<http://localhost:8025>). Para recibirlos de verdad hay que configurar un servidor de correo.
+- **Solo vigila con el equipo encendido:** con Docker o el PC apagados no revisa nada, ni recupera después lo que se perdió.
+- **No está listo para publicarse:** faltan el compose de producción y la configuración del proxy, y hay que decidir quién puede registrarse ([seguridad](docs/04-seguridad.md)).
+- **Depende de una beta:** usa Laravel Go v0.2.0, así que una actualización puede obligar a cambiar código.
 
 ## Arrancar
 
