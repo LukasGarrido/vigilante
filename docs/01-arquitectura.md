@@ -9,7 +9,7 @@
 | Base de datos | PostgreSQL |
 | Colas | driver `database` (sin Redis al empezar) |
 | Tiempo real | servidor WebSocket compatible con Reverb + Echo |
-| Correo en desarrollo | Mailpit, o el mailer `log` (ver [pendientes](referencias.md#por-confirmar)) |
+| Correo en desarrollo | Mailpit, o el mailer `log` (ver [pendientes](07-referencias.md#por-confirmar)) |
 
 ## Procesos
 
@@ -62,7 +62,7 @@ tests/             feature/
 | Archivo | Responsabilidad |
 |---|---|
 | `probe.go` | Hace una revisión y devuelve el resultado. No toca la base de datos |
-| `guard.go` | Impide conectar con direcciones internas ([seguridad](seguridad.md)) |
+| `guard.go` | Impide conectar con direcciones internas ([seguridad](04-seguridad.md)) |
 | `record.go` | Guarda el resultado, detecta cambios de estado, abre o cierra incidentes y emite eventos |
 
 ## Flujo de una revisión

@@ -6,7 +6,7 @@ Es un proyecto para experimentar con **Laravel Go** (beta).
 
 ## Estado
 
-En diseño. Todavía no hay código: el siguiente paso es el [paso 0 del plan](docs/plan.md#paso-0-crear-el-proyecto).
+En diseño. Todavía no hay código: el siguiente paso es el [paso 0 del plan](docs/06-plan.md#paso-0-crear-el-proyecto).
 
 ## Qué se quiere probar
 
@@ -24,15 +24,15 @@ Laravel Go · Inertia + React + TypeScript · Tailwind · PostgreSQL · Docker
 
 ## Documentación
 
-| Documento | Contenido |
-|---|---|
-| [Arquitectura](docs/arquitectura.md) | Procesos, carpetas y decisiones |
-| [Datos](docs/datos.md) | Tablas y estados |
-| [Alertas](docs/alertas.md) | Job y workflow de incidentes |
-| [Seguridad](docs/seguridad.md) | SSRF y acceso |
-| [Plan](docs/plan.md) | Pasos y criterios de cierre |
-| [Entorno](docs/entorno.md) | Requisitos y comandos |
-| [Referencias](docs/referencias.md) | Documentación oficial y pendientes |
+| # | Documento | Contenido |
+|---|---|---|
+| 1 | [Arquitectura](docs/01-arquitectura.md) | Procesos, carpetas y decisiones |
+| 2 | [Datos](docs/02-datos.md) | Tablas y estados |
+| 3 | [Alertas](docs/03-alertas.md) | Job y workflow de incidentes |
+| 4 | [Seguridad](docs/04-seguridad.md) | SSRF y acceso |
+| 5 | [Entorno](docs/05-entorno.md) | Requisitos y comandos |
+| 6 | [Plan](docs/06-plan.md) | Pasos y criterios de cierre |
+| 7 | [Referencias](docs/07-referencias.md) | Documentación oficial y pendientes |
 
 Para agentes de código: [AGENTS.md](AGENTS.md).
 

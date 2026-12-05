@@ -4,7 +4,7 @@ Cada paso termina con algo que se puede probar.
 
 ## Paso 0: crear el proyecto
 
-- [ ] Instalar el CLI de Laravel ([entorno](entorno.md))
+- [ ] Instalar el CLI de Laravel ([entorno](05-entorno.md))
 - [ ] Crear el proyecto en este repositorio sin perder `LICENSE`, `README.md`, `AGENTS.md` ni `docs/`
 - [ ] Levantar PostgreSQL y ejecutar las migraciones
 
@@ -55,6 +55,6 @@ Cada paso termina con algo que se puede probar.
 
 - [ ] Tablas de workflow y `workflows/incident.go`
 - [ ] Los listeners inician y reanudan el workflow
-- [ ] Pruebas de los [casos de alertas](alertas.md#casos-a-cubrir-con-pruebas)
+- [ ] Pruebas de los [casos de alertas](03-alertas.md#casos-a-cubrir-con-pruebas)
 
 **Listo cuando:** una caída de menos de 2 minutos no envía correo y una más larga envía los dos.

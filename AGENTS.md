@@ -10,8 +10,8 @@ Estado actual: solo documentación. Actualiza esta línea al crear el proyecto.
 
 ## Antes de escribir código
 
-1. Lee [docs/arquitectura.md](docs/arquitectura.md) y el paso actual en [docs/plan.md](docs/plan.md).
-2. **No des por conocida la API de Laravel Go.** Es una beta de diciembre de 2026 y no se parece necesariamente a Laravel PHP. Confírmala en la [documentación oficial](docs/referencias.md) o en el código del módulo instalado.
+1. Lee [docs/01-arquitectura.md](docs/01-arquitectura.md) y el paso actual en [docs/06-plan.md](docs/06-plan.md).
+2. **No des por conocida la API de Laravel Go.** Es una beta de diciembre de 2026 y no se parece necesariamente a Laravel PHP. Confírmala en la [documentación oficial](docs/07-referencias.md) o en el código del módulo instalado.
 3. Trabaja un paso del plan cada vez. No adelantes los siguientes.
 
 ## Reglas del proyecto
@@ -20,13 +20,13 @@ Estado actual: solo documentación. Actualiza esta línea al crear el proyecto.
 - Sigue las convenciones de carpetas del framework.
 - `monitor/probe.go` no toca la base de datos. `monitor` no envía correos ni conoce los workflows: emite eventos.
 - Un sitio caído es un resultado, no un `error` de Go.
-- Toda petición a una URL de usuario pasa por el cliente protegido de `monitor`. Nunca uses un cliente HTTP sin ese bloqueo. Ver [docs/seguridad.md](docs/seguridad.md).
+- Toda petición a una URL de usuario pasa por el cliente protegido de `monitor`. Nunca uses un cliente HTTP sin ese bloqueo. Ver [docs/04-seguridad.md](docs/04-seguridad.md).
 - Toda consulta de sitios respeta al usuario dueño.
 - No subas `.env` ni secretos.
 
 ## Comandos
 
-Ver [docs/entorno.md](docs/entorno.md). Antes de dar algo por terminado:
+Ver [docs/05-entorno.md](docs/05-entorno.md). Antes de dar algo por terminado:
 
 ```
 gofmt -l .
@@ -37,7 +37,7 @@ npm run build
 
 ## Al terminar un cambio
 
-- Cumple el criterio "Listo cuando" del paso y márcalo en [docs/plan.md](docs/plan.md).
+- Cumple el criterio "Listo cuando" del paso y márcalo en [docs/06-plan.md](docs/06-plan.md).
 - Si cambiaste una decisión de diseño, actualiza el documento correspondiente.
-- Si resolviste un punto de "Por confirmar", anótalo en [docs/referencias.md](docs/referencias.md).
+- Si resolviste un punto de "Por confirmar", anótalo en [docs/07-referencias.md](docs/07-referencias.md).
 - Haz commit solo cuando se pida.
