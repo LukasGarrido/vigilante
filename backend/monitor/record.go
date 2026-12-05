@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	StatusUp   = "up"
-	StatusDown = "down"
+	StatusUnknown = "unknown"
+	StatusUp      = "up"
+	StatusDown    = "down"
 )
 
 // Record saves a check and updates the site's current status. When the status
