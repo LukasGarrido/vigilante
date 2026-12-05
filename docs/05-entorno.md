@@ -92,7 +92,11 @@ docker compose exec backend laravel sites:check
 
 El sitio `Target` debe salir `down`. Con `docker compose start target` vuelve a `up`.
 
-Cada cambio de estado genera un correo, que aparece en Mailpit: <http://localhost:8025>.
+El correo "caído" sale si el sitio sigue sin responder 2 minutos después, y el de "recuperado" cuando vuelve. Aparecen en Mailpit: <http://localhost:8025>. Una caída más corta no envía nada.
+
+```powershell
+docker compose exec backend laravel workflow:list
+```
 
 ## Tareas programadas
 
@@ -101,6 +105,7 @@ Definidas en `backend/commands/schedule.go`:
 | Tarea | Cuándo (UTC) | Qué hace |
 |---|---|---|
 | `sites:check` | Cada minuto, sin solaparse | Revisa los sitios |
+| `resend-alerts` | Cada minuto, sin solaparse | Reenvía los avisos de incidentes que quedaron pendientes |
 | `prune-checks` | A las 00:00 | Borra revisiones de más de 7 días |
 
 Una ejecución perdida con los contenedores apagados no se recupera.
