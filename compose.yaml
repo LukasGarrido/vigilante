@@ -68,6 +68,14 @@ services:
             backend:
                 condition: service_healthy
 
+    scheduler:
+        <<: *backend
+        pull_policy: never
+        command: air -tmp_dir storage/framework/air-scheduler -build.args_bin schedule:work
+        depends_on:
+            backend:
+                condition: service_healthy
+
     # Sitio de prueba: apágalo y enciéndelo para simular caídas.
     target:
         image: nginx:stable-alpine

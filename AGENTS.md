@@ -6,7 +6,7 @@ Instrucciones para agentes de código que trabajen en este repositorio.
 
 Vigilante de sitios web con alertas en vivo, con una API en Laravel Go (beta) en `backend/`, un frontend React + Vite + Tailwind en `frontend/` y PostgreSQL. Es un proyecto para aprender el framework.
 
-Estado actual: paso 1 implementado. `sites:check` revisa los sitios uno por uno cuando se ejecuta a mano.
+Estado actual: pasos 1 y 2 implementados. El scheduler ejecuta `sites:check` cada minuto; los sitios se revisan uno por uno.
 
 Todo se ejecuta en Docker: usa `docker compose exec backend` para `go` y `laravel`, y `docker compose exec frontend` para `npm`.
 

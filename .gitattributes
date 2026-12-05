@@ -1,0 +1,7 @@
+# El código corre en contenedores Linux: saltos de línea LF también en Windows.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.webp binary
