@@ -107,6 +107,8 @@ Definidas en `backend/commands/schedule.go`:
 | `sites:check` | Cada minuto, sin solaparse | Revisa los sitios |
 | `resend-alerts` | Cada minuto, sin solaparse | Reenvía los avisos de incidentes que quedaron pendientes |
 | `prune-checks` | A las 00:00 | Borra revisiones de más de 7 días |
+| `workflow:recover` | Cada 5 minutos | Despierta workflows que se quedaron sin su aviso en la cola |
+| `workflow:prune` | A las 00:00 | Borra ejecuciones terminadas hace más de 24 horas |
 
 Una ejecución perdida con los contenedores apagados no se recupera.
 

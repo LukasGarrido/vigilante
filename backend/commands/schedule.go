@@ -22,4 +22,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 
 		return err
 	}).Daily()
+
+	// Wake-ups are queued jobs: a crash or a cleared queue can strand a run.
+	s.Command("workflow:recover").EveryFiveMinutes()
+	s.Command("workflow:prune").Daily()
 }
