@@ -8,6 +8,10 @@ x-backend: &backend
         SERVER_HOST: 0.0.0.0
         # El sitio de prueba está en la red interna. Solo para desarrollo.
         MONITOR_ALLOWED_HOSTS: target:80
+        # Los correos de desarrollo van a Mailpit.
+        MAIL_MAILER: smtp
+        MAIL_HOST: mailpit
+        MAIL_PORT: 1025
     volumes:
         - ./backend:/app
         - go-mod:/go/pkg/mod
@@ -79,6 +83,12 @@ services:
     # Sitio de prueba: apágalo y enciéndelo para simular caídas.
     target:
         image: nginx:stable-alpine
+
+    # Recibe los correos sin enviarlos: http://localhost:8025
+    mailpit:
+        image: axllent/mailpit:latest
+        ports:
+            - '127.0.0.1:8025:8025'
 
     postgres:
         image: postgres:18-alpine
