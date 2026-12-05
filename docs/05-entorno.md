@@ -35,8 +35,9 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 | `backend` | Migraciones y servidor | 8000 |
 | `worker` | Worker de cola | ninguno |
 | `postgres` | Base de datos | ninguno |
+| `target` | Sitio de prueba (nginx) | ninguno |
 
-`scheduler`, `reverb`, `mailpit` y `target` se añaden en sus [issues](https://github.com/LukasGarrido/vigilante/issues).
+`scheduler`, `reverb` y `mailpit` se añaden en sus [issues](https://github.com/LukasGarrido/vigilante/issues).
 
 ## Configuración
 
@@ -47,6 +48,8 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 | `DATABASE_URL` | `compose.yaml` | Conexión a PostgreSQL |
 | `BACKEND_URL` | `compose.yaml` | A dónde reenvía Vite |
 | `VITE_USE_POLLING` | `compose.yaml` | Detectar cambios por sondeo |
+| `MONITOR_ALLOWED_HOSTS` | `compose.yaml` | Excepciones internas `host:puerto`. Prohibidas en producción |
+| `MONITOR_TIMEOUT` | `backend/.env` | Segundos por revisión (10 por defecto) |
 
 Lo que define `compose.yaml` tiene prioridad sobre `backend/.env`. `backend/.env.example` lista el resto de opciones.
 
@@ -64,6 +67,22 @@ Lo que define `compose.yaml` tiene prioridad sobre `backend/.env`. `backend/.env
 | `docker compose exec frontend npm run build` | Tipos y compilación del frontend |
 
 No uses `laravel dev`: esperaba el frontend dentro del proyecto Go. Su trabajo lo hacen los servicios de compose.
+
+## Probar una caída
+
+```powershell
+docker compose exec backend laravel db:seed
+```
+
+```powershell
+docker compose stop target
+```
+
+```powershell
+docker compose exec backend laravel sites:check
+```
+
+El sitio `Target` debe salir `down`. Con `docker compose start target` vuelve a `up`.
 
 ## Recarga al guardar
 

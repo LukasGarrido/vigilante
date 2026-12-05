@@ -6,6 +6,8 @@ x-backend: &backend
         APP_URL: http://localhost:5173
         DATABASE_URL: postgres://postgres@postgres/laravel
         SERVER_HOST: 0.0.0.0
+        # El sitio de prueba está en la red interna. Solo para desarrollo.
+        MONITOR_ALLOWED_HOSTS: target:80
     volumes:
         - ./backend:/app
         - go-mod:/go/pkg/mod
@@ -17,6 +19,8 @@ services:
         build:
             context: ./frontend
             target: dev
+        # Nombre propio: sin él coincide con la imagen de producción (vigilante-frontend).
+        image: vigilante-frontend-dev
         command: sh -c 'npm install --no-audit --no-fund && exec npm run dev -- --host 0.0.0.0'
         environment:
             BACKEND_URL: http://backend:8000
@@ -63,6 +67,10 @@ services:
         depends_on:
             backend:
                 condition: service_healthy
+
+    # Sitio de prueba: apágalo y enciéndelo para simular caídas.
+    target:
+        image: nginx:stable-alpine
 
     postgres:
         image: postgres:18-alpine

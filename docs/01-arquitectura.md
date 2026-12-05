@@ -35,7 +35,7 @@ El navegador ve un solo origen: el frontend reenvía las peticiones al backend (
 | `scheduler` | Dispara `sites:check` cada minuto | Paso 2 |
 | `mailpit` | Recibe los correos de desarrollo | Paso 4 |
 | `reverb` | Mantiene los WebSockets | Paso 5 |
-| `target` | Sitio de prueba que se apaga y enciende | Paso 1 |
+| `target` | Sitio de prueba que se apaga y enciende | Creado |
 
 ## Comunicación entre frontend y backend
 
