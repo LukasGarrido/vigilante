@@ -37,8 +37,9 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 | `scheduler` | Ejecuta las tareas programadas | ninguno |
 | `postgres` | Base de datos | ninguno |
 | `target` | Sitio de prueba (nginx) | ninguno |
+| `mailpit` | Bandeja de correos de desarrollo | 8025 |
 
-`reverb` y `mailpit` se añaden en sus [issues](https://github.com/LukasGarrido/vigilante/issues).
+`reverb` se añade en su [issue](https://github.com/LukasGarrido/vigilante/issues/6).
 
 ## Configuración
 
@@ -50,6 +51,7 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 | `BACKEND_URL` | `compose.yaml` | A dónde reenvía Vite |
 | `VITE_USE_POLLING` | `compose.yaml` | Detectar cambios por sondeo |
 | `MONITOR_ALLOWED_HOSTS` | `compose.yaml` | Excepciones internas `host:puerto`. Prohibidas en producción |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT` | `compose.yaml` | Envío SMTP a Mailpit. `MAIL_USERNAME` y `MAIL_PASSWORD` si el servidor pide acceso |
 | `MONITOR_TIMEOUT` | `backend/.env` | Segundos por revisión (10 por defecto) |
 
 Lo que define `compose.yaml` tiene prioridad sobre `backend/.env`. `backend/.env.example` lista el resto de opciones.
@@ -84,6 +86,8 @@ docker compose exec backend laravel sites:check
 ```
 
 El sitio `Target` debe salir `down`. Con `docker compose start target` vuelve a `up`.
+
+Cada cambio de estado genera un correo, que aparece en Mailpit: <http://localhost:8025>.
 
 ## Tareas programadas
 

@@ -9,7 +9,7 @@
 | Base de datos | PostgreSQL |
 | Colas | driver `database` (sin Redis al empezar) |
 | Tiempo real | Reverb en el backend; `laravel-echo` en el frontend (paso 5) |
-| Correo en desarrollo | Mailpit, o el mailer `log` (ver [pendientes](06-referencias.md#por-confirmar)) |
+| Correo en desarrollo | Mailpit, con un transporte SMTP propio (`mails/smtp.go`): Laravel Go v0.2.0 no lo trae |
 
 ## Procesos
 
@@ -33,7 +33,7 @@ El navegador ve un solo origen: el frontend reenvía las peticiones al backend (
 | `worker` | Cola: correos, broadcasts y workflows | Creado |
 | `postgres` | Datos, cola y estado de los workflows | Creado |
 | `scheduler` | Dispara `sites:check` cada minuto y la limpieza diaria | Creado |
-| `mailpit` | Recibe los correos de desarrollo | Paso 4 |
+| `mailpit` | Recibe los correos de desarrollo | Creado |
 | `reverb` | Mantiene los WebSockets | Paso 5 |
 | `target` | Sitio de prueba que se apaga y enciende | Creado |
 
@@ -61,14 +61,14 @@ backend/                Laravel Go
   bootstrap/app.go
   routes/               web.go, api.go, channels.go
   handlers/sites/*      CRUD, responde JSON
-  models/               user.go, site.go*, check.go*, incident.go*
-  monitor/*             probe.go, guard.go, record.go
+  models/               user.go, site.go, check.go, incident.go
+  monitor/*             probe.go, guard.go, record.go, incident.go
   commands/             check_sites.go*, schedule.go
-  events/               site_went_down.go*, site_recovered.go*
+  events/               site_went_down.go, site_recovered.go
   listeners/            reaccionan a esos eventos
-  jobs/                 send_alert.go*
+  jobs/                 send_alert.go
   workflows/*           incident.go
-  mails/*               site_down.go, site_recovered.go
+  mails/                site_down.go, site_recovered.go
   policies/*            cada usuario ve solo sus sitios
   database/             migrations/
   tests/                feature/
@@ -91,7 +91,8 @@ compose.yaml
 | `probe.go` | Hace una revisión y devuelve el resultado. No toca la base de datos |
 | `guard.go` | Impide conectar con direcciones internas ([seguridad](04-seguridad.md)) |
 | `check_all.go` | Revisa y registra varios sitios, 10 a la vez |
-| `record.go` | Guarda el resultado, detecta cambios de estado, abre o cierra incidentes y emite eventos |
+| `record.go` | Guarda el resultado y detecta cambios de estado |
+| `incident.go` | Abre o cierra incidentes y emite eventos |
 
 ## Flujo de una revisión
 

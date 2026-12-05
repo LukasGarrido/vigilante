@@ -14,7 +14,8 @@ const (
 	StatusDown = "down"
 )
 
-// Record saves a check and updates the site's current status, both or neither.
+// Record saves a check and updates the site's current status. When the status
+// changes it also opens or resolves the incident. All or nothing.
 // It returns the updated site.
 func Record(ctx context.Context, siteID int64, result Result) (models.Site, error) {
 	return db.TransactionValue(ctx, func(ctx context.Context) (models.Site, error) {
@@ -35,6 +36,7 @@ func Record(ctx context.Context, siteID int64, result Result) (models.Site, erro
 			return models.Site{}, err
 		}
 
+		previous := site.Status
 		site.Status = StatusDown
 		if result.Up {
 			site.Status = StatusUp
@@ -44,6 +46,16 @@ func Record(ctx context.Context, siteID int64, result Result) (models.Site, erro
 		site.LastResponseMs = &result.ResponseMs
 
 		if err := model.Save(ctx, &site); err != nil {
+			return models.Site{}, err
+		}
+
+		switch {
+		case site.Status == StatusDown && previous != StatusDown:
+			err = openIncident(ctx, site.ID, result)
+		case site.Status == StatusUp && previous == StatusDown:
+			err = resolveIncident(ctx, site.ID, result)
+		}
+		if err != nil {
 			return models.Site{}, err
 		}
 
