@@ -8,19 +8,20 @@
 | Frontend | React + TypeScript + Vite + Tailwind, proyecto independiente |
 | Base de datos | PostgreSQL |
 | Colas | driver `database` (sin Redis al empezar) |
-| Tiempo real | servidor WebSocket compatible con Reverb + Echo |
+| Tiempo real | Reverb en el backend; `laravel-echo` en el frontend (paso 5) |
 | Correo en desarrollo | Mailpit, o el mailer `log` (ver [pendientes](06-referencias.md#por-confirmar)) |
 
 ## Procesos
 
 ```
- navegador ──▶ frontend ──/api, /broadcasting──▶ backend ──┐
-     ▲        (React)                                      │
-     └──WebSocket── reverb ◀───────────────────────────────┤ eventos
-                                                           │
+ navegador ──▶ frontend ──HTTP y WebSocket──▶ backend, reverb
+                (React)                          │
+                                                 ▼
  scheduler ──cada minuto──▶ sites:check ──▶ PostgreSQL
-                                 │              ▲
-                                 └─encola──▶ worker (correos y workflows)
+                                 │               ▲
+                                 └─encola──▶ worker (correos, broadcasts y workflows)
+
+ worker ──eventos──▶ reverb ──▶ navegador
 ```
 
 El navegador ve un solo origen: el frontend reenvía las peticiones al backend (Vite en desarrollo, nginx en producción). Así no hace falta CORS y el login puede usar cookies.
@@ -35,6 +36,21 @@ El navegador ve un solo origen: el frontend reenvía las peticiones al backend (
 | `mailpit` | Recibe los correos de desarrollo | Paso 4 |
 | `reverb` | Mantiene los WebSockets | Paso 5 |
 | `target` | Sitio de prueba que se apaga y enciende | Paso 1 |
+
+## Comunicación entre frontend y backend
+
+Solo se hablan por HTTP y WebSockets. No comparten código ni dependencias.
+
+| Ruta | Destino | Estado |
+|---|---|---|
+| `/api/*` | `backend` | Reenviada. Hoy solo existe `GET /api/version` |
+| `/broadcasting/*` | `backend`, para autorizar canales | Reenviada, se usa en el paso 5 |
+| WebSocket | `reverb` | Falta reenviarlo (paso 5) |
+| El resto | React | |
+
+El reenvío se define en dos sitios que deben coincidir: `frontend/vite.config.ts` (desarrollo) y `frontend/nginx.conf` (producción).
+
+Los tipos de las respuestas se escriben a mano en cada lado. Un cambio en el JSON del backend obliga a revisar el frontend.
 
 ## Estructura de carpetas
 
@@ -57,7 +73,10 @@ backend/                Laravel Go
   database/             migrations/
   tests/                feature/
 frontend/               React
+  vite.config.ts        proxy de desarrollo
+  nginx.conf            proxy y archivos en producción
   src/
+    main.tsx, App.tsx   entrada de la aplicación
     pages/*             login y panel
     features/sites/*    componentes, llamadas a la API y tiempo real
     components/*        piezas compartidas
@@ -79,7 +98,7 @@ compose.yaml
 2. El comando carga los sitios y los revisa en paralelo, con un máximo de 10 a la vez.
 3. `record` guarda cada resultado.
 4. Si el estado cambia, emite `SiteWentDown` o `SiteRecovered`.
-5. El evento actualiza el panel y activa el listener que gestiona la alerta.
+5. El evento se envía al navegador por Reverb y activa el listener que gestiona la alerta.
 
 ## Decisiones
 

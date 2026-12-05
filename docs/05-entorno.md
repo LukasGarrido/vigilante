@@ -38,6 +38,18 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 
 `scheduler`, `reverb`, `mailpit` y `target` se añaden en sus [issues](https://github.com/LukasGarrido/vigilante/issues).
 
+## Configuración
+
+| Variable | Dónde se define | Para qué |
+|---|---|---|
+| `APP_KEY` | `backend/.env` | Cifrado. Se genera en el primer arranque |
+| `APP_URL` | `compose.yaml` | Dirección que ve el navegador |
+| `DATABASE_URL` | `compose.yaml` | Conexión a PostgreSQL |
+| `BACKEND_URL` | `compose.yaml` | A dónde reenvía Vite |
+| `VITE_USE_POLLING` | `compose.yaml` | Detectar cambios por sondeo |
+
+Lo que define `compose.yaml` tiene prioridad sobre `backend/.env`. `backend/.env.example` lista el resto de opciones.
+
 ## Comandos
 
 | Comando | Para qué |
@@ -45,6 +57,9 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 | `docker compose exec backend laravel migrate` | Migraciones |
 | `docker compose exec backend laravel list` | Ver los comandos disponibles |
 | `docker compose exec backend go test ./...` | Pruebas del backend |
+| `docker compose exec backend go vet ./...` | Análisis estático de Go |
+| `docker compose exec backend gofmt -l .` | Archivos Go sin formatear |
+| `docker compose logs -f worker` | Ver los trabajos de la cola |
 | `docker compose exec frontend npm install <paquete>` | Añadir una dependencia del frontend |
 | `docker compose exec frontend npm run build` | Tipos y compilación del frontend |
 

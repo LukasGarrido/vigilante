@@ -22,6 +22,8 @@ Todo se ejecuta en Docker: usa `docker compose exec backend` para `go` y `larave
 - `backend/` y `frontend/` no comparten código ni dependencias: solo se hablan por HTTP y WebSockets.
 - Dentro de `backend/`, sigue las convenciones de carpetas del framework. Antes de tocarlo, lee [backend/AGENTS.md](backend/AGENTS.md).
 - El backend responde JSON. No uses Inertia ni vistas para la interfaz.
+- En `frontend/src/`: `pages/` para pantallas, `features/<dominio>/` para lo propio de un dominio y `components/` para piezas compartidas.
+- Un prefijo nuevo hacia el backend se añade en `frontend/vite.config.ts` y en `frontend/nginx.conf`.
 - `backend/monitor/probe.go` no toca la base de datos. `monitor` no envía correos ni conoce los workflows: emite eventos.
 - Un sitio caído es un resultado, no un `error` de Go.
 - Toda petición a una URL de usuario pasa por el cliente protegido de `monitor`. Nunca uses un cliente HTTP sin ese bloqueo. Ver [docs/04-seguridad.md](docs/04-seguridad.md).

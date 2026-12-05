@@ -1,5 +1,7 @@
 # Datos
 
+Las migraciones viven en `backend/database/migrations/` y los modelos en `backend/models/`. El frontend no accede a la base de datos: recibe estos datos por la API.
+
 Las tablas `users` y `sessions` vienen con el proyecto. Las de colas y workflows las gestiona el framework.
 
 ## `sites`
