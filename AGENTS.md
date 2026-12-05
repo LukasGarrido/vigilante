@@ -10,8 +10,8 @@ Estado actual: solo documentación. Actualiza esta línea al crear el proyecto.
 
 ## Antes de escribir código
 
-1. Lee [docs/01-arquitectura.md](docs/01-arquitectura.md) y el paso actual en [docs/06-plan.md](docs/06-plan.md).
-2. **No des por conocida la API de Laravel Go.** Es una beta de diciembre de 2026 y no se parece necesariamente a Laravel PHP. Confírmala en la [documentación oficial](docs/07-referencias.md) o en el código del módulo instalado.
+1. Lee [docs/01-arquitectura.md](docs/01-arquitectura.md) y el issue del paso actual ([issues](https://github.com/LukasGarrido/vigilante/issues), o `gh issue view <número>`).
+2. **No des por conocida la API de Laravel Go.** Es una beta de diciembre de 2026 y no se parece necesariamente a Laravel PHP. Confírmala en la [documentación oficial](docs/06-referencias.md) o en el código del módulo instalado.
 3. Trabaja un paso del plan cada vez. No adelantes los siguientes.
 
 ## Reglas del proyecto
@@ -37,7 +37,7 @@ npm run build
 
 ## Al terminar un cambio
 
-- Cumple el criterio "Listo cuando" del paso y márcalo en [docs/06-plan.md](docs/06-plan.md).
+- Comprueba el criterio "Listo cuando" del issue y marca sus tareas. Cierra el issue solo cuando se cumpla.
 - Si cambiaste una decisión de diseño, actualiza el documento correspondiente.
-- Si resolviste un punto de "Por confirmar", anótalo en [docs/07-referencias.md](docs/07-referencias.md).
+- Si resolviste un punto de "Por confirmar", anótalo en [docs/06-referencias.md](docs/06-referencias.md) y márcalo en el issue.
 - Haz commit solo cuando se pida.

@@ -9,7 +9,7 @@
 | Base de datos | PostgreSQL |
 | Colas | driver `database` (sin Redis al empezar) |
 | Tiempo real | servidor WebSocket compatible con Reverb + Echo |
-| Correo en desarrollo | Mailpit, o el mailer `log` (ver [pendientes](07-referencias.md#por-confirmar)) |
+| Correo en desarrollo | Mailpit, o el mailer `log` (ver [pendientes](06-referencias.md#por-confirmar)) |
 
 ## Procesos
 

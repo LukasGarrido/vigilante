@@ -18,7 +18,7 @@ Se instala en `~/.laravel/bin`. Herd o el instalador antiguo de Composer pueden 
 
 ## Cómo trabajar
 
-La infraestructura (`postgres`, `mailpit`, `target`) va en Docker y la aplicación se ejecuta en la máquina. El compose completo, con `web`, `worker`, `scheduler` y `reverb`, se va armando según el [plan](06-plan.md).
+La infraestructura (`postgres`, `mailpit`, `target`) va en Docker y la aplicación se ejecuta en la máquina. El compose completo, con `web`, `worker`, `scheduler` y `reverb`, se va armando según avanzan los [issues](https://github.com/LukasGarrido/vigilante/issues).
 
 ## Comandos
 

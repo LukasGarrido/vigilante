@@ -6,7 +6,7 @@ Es un proyecto para experimentar con **Laravel Go** (beta).
 
 ## Estado
 
-En diseño. Todavía no hay código: el siguiente paso es el [paso 0 del plan](docs/06-plan.md#paso-0-crear-el-proyecto).
+En diseño. Todavía no hay código: el siguiente paso es el [paso 0](https://github.com/LukasGarrido/vigilante/issues/1).
 
 ## Qué se quiere probar
 
@@ -31,8 +31,9 @@ Laravel Go · Inertia + React + TypeScript · Tailwind · PostgreSQL · Docker
 | 3 | [Alertas](docs/03-alertas.md) | Job y workflow de incidentes |
 | 4 | [Seguridad](docs/04-seguridad.md) | SSRF y acceso |
 | 5 | [Entorno](docs/05-entorno.md) | Requisitos y comandos |
-| 6 | [Plan](docs/06-plan.md) | Pasos y criterios de cierre |
-| 7 | [Referencias](docs/07-referencias.md) | Documentación oficial y pendientes |
+| 6 | [Referencias](docs/06-referencias.md) | Documentación oficial y pendientes |
+
+El plan de trabajo está en los [issues](https://github.com/LukasGarrido/vigilante/issues), uno por paso.
 
 Para agentes de código: [AGENTS.md](AGENTS.md).
 
