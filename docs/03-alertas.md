@@ -47,6 +47,8 @@ La tarea `resend-alerts` (cada minuto, `workflows/resend.go`) busca avisos con m
 
 Cubre dos casos: el proceso muere entre guardar el incidente e iniciar el workflow, o el envío falla en sus 3 intentos. Si el proceso muere entre enviar y anotarlo, el correo puede repetirse: es preferible a perderlo.
 
+`resend-alerts` no actúa sobre una ejecución que sigue sin terminar y se quedó dormida porque se perdió su trabajo en la cola. De eso se encarga `workflow:recover` (cada 5 minutos). `workflow:prune` borra a diario las ejecuciones terminadas; el historial queda en `incidents`.
+
 Un incidente que se cerró sin haber avisado la caída no genera ningún correo.
 
 ## Envío
