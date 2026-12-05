@@ -6,7 +6,9 @@ Se construyen en dos etapas sobre los mismos eventos.
 
 Un listener encola `SendAlert` al recibir `SiteWentDown` o `SiteRecovered`. El correo sale al primer cambio de estado, sin esperar.
 
-El envío va en la cola para no frenar las revisiones.
+El envío va en la cola para no frenar las revisiones. Se reintenta hasta 3 veces y llega al dueño del sitio.
+
+En desarrollo los correos van a Mailpit (<http://localhost:8025>), que los guarda sin enviarlos. Laravel Go v0.2.0 solo trae `resend`, `ses`, `log` y `failover`, así que el mailer `smtp` es un transporte propio (`mails/smtp.go`), registrado en `bootstrap/app.go`.
 
 ## Paso 6: workflow durable
 
