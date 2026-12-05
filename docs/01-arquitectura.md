@@ -90,6 +90,7 @@ compose.yaml
 |---|---|
 | `probe.go` | Hace una revisión y devuelve el resultado. No toca la base de datos |
 | `guard.go` | Impide conectar con direcciones internas ([seguridad](04-seguridad.md)) |
+| `check_all.go` | Revisa y registra varios sitios, 10 a la vez |
 | `record.go` | Guarda el resultado, detecta cambios de estado, abre o cierra incidentes y emite eventos |
 
 ## Flujo de una revisión
@@ -103,7 +104,7 @@ compose.yaml
 ## Decisiones
 
 1. **Panel y correo van separados.** El panel se pone rojo al primer fallo. Con el workflow (paso 6), el correo sale solo si el sitio sigue caído 2 minutos después.
-2. **Un sitio caído es un resultado, no un error.** `task.Run` cancela las demás funciones cuando una falla. Si `task.Each` se comporta igual, devolver error por un sitio caído cortaría las otras revisiones.
+2. **Un sitio caído es un resultado, no un error.** `task.Map` y `task.Each` cancelan el resto al primer error (comprobado en v0.2.0). Por eso ni un sitio caído ni un fallo al guardar uno devuelven error a `task.Map`: los fallos de guardado se juntan y se informan al final.
 3. **Sin revisiones solapadas.** `WithoutOverlapping()` y un timeout por sitio de unos 10 s. Con 100 sitios caídos y 10 a la vez, una ronda tardaría unos 100 s, así que algunas rondas se saltarán.
 4. **El revisor solo emite eventos.** No sabe de correos ni de workflows: pasar del job (paso 4) al workflow (paso 6) solo cambia el listener.
 5. **Un solo incidente abierto por sitio.** Índice único parcial en la base de datos y `workflow.StartOnce`.

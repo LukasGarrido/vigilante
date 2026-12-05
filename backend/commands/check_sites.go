@@ -31,20 +31,10 @@ func (*CheckSites) Run(ctx context.Context, c *console.Console) error {
 		return err
 	}
 
-	for _, site := range sites {
-		result := monitor.Probe(ctx, client, site.URL)
-		// An interrupted run says nothing about the site: do not record it as down.
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-
-		updated, err := monitor.Record(ctx, site.ID, result)
-		if err != nil {
-			return err
-		}
-
-		c.Line(fmt.Sprintf("%s %s %s %dms", updated.Name, updated.URL, updated.Status, result.ResponseMs))
+	checked, err := monitor.CheckAll(ctx, client, sites)
+	for _, check := range checked {
+		c.Line(fmt.Sprintf("%s %s %s %dms", check.Site.Name, check.Site.URL, check.Site.Status, check.Result.ResponseMs))
 	}
 
-	return nil
+	return err
 }
