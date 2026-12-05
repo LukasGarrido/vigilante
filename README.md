@@ -47,7 +47,6 @@ Cada lado tiene sus dependencias y su `Dockerfile`. Todo se levanta con `compose
 | 3 | [Alertas](docs/03-alertas.md) | Job y workflow de incidentes |
 | 4 | [Seguridad](docs/04-seguridad.md) | SSRF y acceso |
 | 5 | [Entorno](docs/05-entorno.md) | Requisitos y comandos |
-| 6 | [Referencias](docs/06-referencias.md) | Documentación oficial y pendientes |
 
 El plan de trabajo está en los [issues](https://github.com/LukasGarrido/vigilante/issues), uno por paso.
 
