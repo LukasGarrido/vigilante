@@ -8,7 +8,7 @@
 | Frontend | React + TypeScript + Vite + Tailwind, proyecto independiente |
 | Base de datos | PostgreSQL |
 | Colas | driver `database` (sin Redis al empezar) |
-| Tiempo real | Reverb en el backend; `laravel-echo` en el frontend (paso 5) |
+| Tiempo real | Reverb en el backend; `laravel-echo` en el frontend |
 | Correo en desarrollo | Mailpit, con un transporte SMTP propio (`mails/smtp.go`): Laravel Go v0.2.0 no lo trae |
 
 ## Procesos
@@ -34,7 +34,7 @@ El navegador ve un solo origen: el frontend reenvía las peticiones al backend (
 | `postgres` | Datos, cola y estado de los workflows | Creado |
 | `scheduler` | Dispara `sites:check` cada minuto y la limpieza diaria | Creado |
 | `mailpit` | Recibe los correos de desarrollo | Creado |
-| `reverb` | Mantiene los WebSockets | Paso 5 |
+| `reverb` | Mantiene los WebSockets | Creado |
 | `target` | Sitio de prueba que se apaga y enciende | Creado |
 
 ## Comunicación entre frontend y backend
@@ -43,10 +43,22 @@ Solo se hablan por HTTP y WebSockets. No comparten código ni dependencias.
 
 | Ruta | Destino | Estado |
 |---|---|---|
-| `/api/*` | `backend` | Reenviada. Hoy solo existe `GET /api/version` |
-| `/broadcasting/*` | `backend`, para autorizar canales | Reenviada, se usa en el paso 5 |
-| WebSocket | `reverb` | Falta reenviarlo (paso 5) |
+| `/api/*` | `backend` | Reenviada |
+| `/broadcasting/*` | `backend`, para autorizar canales | Reenviada |
+| `/app/*` (WebSocket) | `reverb` | Reenviada |
 | El resto | React | |
+
+### API
+
+| Método y ruta | Qué hace | Con sesión |
+|---|---|---|
+| `GET /api/session` | Usuario actual (o nulo), si hay registro y la clave pública de Reverb | No |
+| `POST /api/session`, `DELETE /api/session` | Entrar y salir | Solo salir |
+| `POST /api/users` | Registro, si `ALLOW_REGISTRATION=true` | No |
+| `GET`, `POST /api/sites` | Listar y crear | Sí |
+| `PUT`, `DELETE /api/sites/{id}` | Editar y borrar | Sí |
+
+Los errores de validación responden 422 con `errors` por campo. Para escribir, el frontend devuelve la cookie `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN`.
 
 El reenvío se define en dos sitios que deben coincidir: `frontend/vite.config.ts` (desarrollo) y `frontend/nginx.conf` (producción).
 
@@ -60,7 +72,7 @@ Las carpetas marcadas con `*` se crean en su paso.
 backend/                Laravel Go
   bootstrap/app.go
   routes/               web.go, api.go, channels.go
-  handlers/sites/*      CRUD, responde JSON
+  handlers/             sites, sessions, registrations: responden JSON
   models/               user.go, site.go, check.go, incident.go
   monitor/*             probe.go, guard.go, record.go, incident.go
   commands/             check_sites.go*, schedule.go
@@ -69,7 +81,7 @@ backend/                Laravel Go
   jobs/                 send_alert.go
   workflows/*           incident.go
   mails/                site_down.go, site_recovered.go
-  policies/*            cada usuario ve solo sus sitios
+  policies/             cada usuario ve solo sus sitios
   database/             migrations/
   tests/                feature/
 frontend/               React
@@ -77,9 +89,9 @@ frontend/               React
   nginx.conf            proxy y archivos en producción
   src/
     main.tsx, App.tsx   entrada de la aplicación
-    pages/*             login y panel
-    features/sites/*    componentes, llamadas a la API y tiempo real
-    components/*        piezas compartidas
+    pages/              login y panel
+    features/           auth y sites: componentes, llamadas a la API y tiempo real
+    components/         piezas compartidas
 docs/
 compose.yaml
 ```
@@ -100,7 +112,8 @@ compose.yaml
 2. El comando carga los sitios y los revisa en paralelo, con un máximo de 10 a la vez.
 3. `record` guarda cada resultado.
 4. Si el estado cambia, emite `SiteWentDown` o `SiteRecovered`.
-5. El evento se envía al navegador por Reverb y activa el listener que gestiona la alerta.
+5. Los listeners de esos eventos gestionan la alerta.
+6. Cada revisión emite además `SiteChecked`, que llega por Reverb al canal privado `users.{id}` del dueño.
 
 ## Decisiones
 
@@ -110,4 +123,4 @@ compose.yaml
 4. **El revisor solo emite eventos.** No sabe de correos ni de workflows: pasar del job (paso 4) al workflow (paso 6) solo cambia el listener.
 5. **Un solo incidente abierto por sitio.** Índice único parcial en la base de datos y `workflow.StartOnce`.
 6. **API y React separados.** Cada lado tiene sus dependencias y su imagen. Se dejó Inertia, que viene con el framework, para ganar orden e independencia; a cambio hay que escribir a mano los endpoints JSON, el login y el manejo de errores en React.
-7. **Sesión y `routes/api.go`.** En Laravel Go, `api.go` no guarda estado. Las rutas con login irán en `web.go` (sesión y CSRF), bajo el prefijo `/api` para que el proxy las reenvíe. Sin probar todavía: se confirma en el paso 5.
+7. **Sesión y `routes/api.go`.** En Laravel Go, `api.go` no guarda estado. Las rutas con login irán en `web.go` (sesión y CSRF), bajo el prefijo `/api` para que el proxy las reenvíe. El framework no trae rutas de login ni de registro: se escribieron en `handlers/`.

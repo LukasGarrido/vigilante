@@ -4,14 +4,17 @@ import (
 	"context"
 
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 
+	"app/events"
 	"app/models"
 )
 
 const (
-	StatusUp   = "up"
-	StatusDown = "down"
+	StatusUnknown = "unknown"
+	StatusUp      = "up"
+	StatusDown    = "down"
 )
 
 // Record saves a check and updates the site's current status. When the status
@@ -46,6 +49,11 @@ func Record(ctx context.Context, siteID int64, result Result) (models.Site, erro
 		site.LastResponseMs = &result.ResponseMs
 
 		if err := model.Save(ctx, &site); err != nil {
+			return models.Site{}, err
+		}
+
+		// The broadcast waits for the commit.
+		if err := event.Dispatch(ctx, events.SiteChecked{Site: site}); err != nil {
 			return models.Site{}, err
 		}
 

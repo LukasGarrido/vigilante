@@ -1,22 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useSession } from './features/auth/useSession';
+import DashboardPage from './pages/DashboardPage';
+import LoginPage from './pages/LoginPage';
 
 export default function App() {
-    const [status, setStatus] = useState('Conectando con la API…');
+    const { session, error, changed } = useSession();
 
-    useEffect(() => {
-        fetch('/api/version', { headers: { Accept: 'application/json' } })
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json() as Promise<{ laravel: string }>;
-            })
-            .then(({ laravel }) => setStatus(`API conectada · Laravel ${laravel}`))
-            .catch((error: Error) => setStatus(`Sin conexión con la API: ${error.message}`));
-    }, []);
+    if (error) return <p className="p-4 text-red-400">{error}</p>;
+    if (!session) return <p className="p-4 text-slate-400">Cargando…</p>;
+    if (!session.user) return <LoginPage registration={session.registration} onLogin={changed} />;
 
-    return (
-        <main className="flex min-h-screen flex-col items-center justify-center gap-2 bg-slate-950 text-slate-100">
-            <h1 className="text-3xl font-semibold">vigilante</h1>
-            <p className="text-slate-400">{status}</p>
-        </main>
-    );
+    // La clave evita que un usuario vea, ni por un momento, la lista del anterior.
+    return <DashboardPage key={session.user.id} user={session.user} reverbKey={session.reverb_key} onLogout={changed} />;
 }
