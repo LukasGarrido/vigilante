@@ -3,6 +3,7 @@ package seeders
 import (
 	"context"
 
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
@@ -14,9 +15,10 @@ func sites(ctx context.Context) error {
 		return err
 	}
 
-	return model.Create(ctx, &models.Site{
-		UserID: user.ID,
-		Name:   "Example",
-		URL:    "https://example.com",
-	})
+	_, _, err = model.UpdateOrCreate[models.Site](ctx,
+		db.Values{"user_id": user.ID, "url": "https://example.com"},
+		db.Values{"name": "Example"},
+	)
+
+	return err
 }
