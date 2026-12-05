@@ -12,6 +12,13 @@ x-backend: &backend
         MAIL_MAILER: smtp
         MAIL_HOST: mailpit
         MAIL_PORT: 1025
+        # WebSockets. Las credenciales REVERB_APP_* están en backend/.env.
+        BROADCAST_CONNECTION: reverb
+        REVERB_HOST: reverb
+        REVERB_PORT: 8080
+        REVERB_SCHEME: http
+        REVERB_APP_ALLOWED_ORIGINS: localhost
+        ALLOW_REGISTRATION: 'true'
     volumes:
         - ./backend:/app
         - go-mod:/go/pkg/mod
@@ -28,6 +35,7 @@ services:
         command: sh -c 'npm install --no-audit --no-fund && exec npm run dev -- --host 0.0.0.0'
         environment:
             BACKEND_URL: http://backend:8000
+            REVERB_URL: http://reverb:8080
             VITE_USE_POLLING: '1'
         ports:
             - '127.0.0.1:5173:5173'
@@ -50,6 +58,16 @@ services:
             - |
                 set -e
                 if [ ! -f .env ]; then cp .env.example .env; go run . key:generate; fi
+                # Genera las credenciales de Reverb que falten. En Compose, $$ es un $.
+                for name in REVERB_APP_ID REVERB_APP_KEY REVERB_APP_SECRET; do
+                    grep -q "^$$name=[^[:space:]]" .env && continue
+                    value=$$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+                    if grep -q "^$$name=" .env; then
+                        sed -i "s/^$$name=.*/$$name=$$value/" .env
+                    else
+                        printf '\n%s=%s\n' "$$name" "$$value" >> .env
+                    fi
+                done
                 go run . migrate
                 exec air
         ports:
@@ -76,6 +94,15 @@ services:
         <<: *backend
         pull_policy: never
         command: air -tmp_dir storage/framework/air-scheduler -build.args_bin schedule:work
+        depends_on:
+            backend:
+                condition: service_healthy
+
+    # Mantiene los WebSockets. El navegador llega a través del frontend.
+    reverb:
+        <<: *backend
+        pull_policy: never
+        command: air -tmp_dir storage/framework/air-reverb -build.args_bin reverb:start
         depends_on:
             backend:
                 condition: service_healthy

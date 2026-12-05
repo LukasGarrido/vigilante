@@ -4,8 +4,10 @@ import (
 	"context"
 
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 
+	"app/events"
 	"app/models"
 )
 
@@ -47,6 +49,11 @@ func Record(ctx context.Context, siteID int64, result Result) (models.Site, erro
 		site.LastResponseMs = &result.ResponseMs
 
 		if err := model.Save(ctx, &site); err != nil {
+			return models.Site{}, err
+		}
+
+		// The broadcast waits for the commit.
+		if err := event.Dispatch(ctx, events.SiteChecked{Site: site}); err != nil {
 			return models.Site{}, err
 		}
 
