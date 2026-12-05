@@ -32,7 +32,7 @@ El navegador ve un solo origen: el frontend reenvía las peticiones al backend (
 | `backend` | API | Creado |
 | `worker` | Cola: correos, broadcasts y workflows | Creado |
 | `postgres` | Datos, cola y estado de los workflows | Creado |
-| `scheduler` | Dispara `sites:check` cada minuto | Paso 2 |
+| `scheduler` | Dispara `sites:check` cada minuto y la limpieza diaria | Creado |
 | `mailpit` | Recibe los correos de desarrollo | Paso 4 |
 | `reverb` | Mantiene los WebSockets | Paso 5 |
 | `target` | Sitio de prueba que se apaga y enciende | Creado |

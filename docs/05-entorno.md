@@ -34,10 +34,11 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 | `frontend` | Vite | 5173 |
 | `backend` | Migraciones y servidor | 8000 |
 | `worker` | Worker de cola | ninguno |
+| `scheduler` | Ejecuta las tareas programadas | ninguno |
 | `postgres` | Base de datos | ninguno |
 | `target` | Sitio de prueba (nginx) | ninguno |
 
-`scheduler`, `reverb` y `mailpit` se añaden en sus [issues](https://github.com/LukasGarrido/vigilante/issues).
+`reverb` y `mailpit` se añaden en sus [issues](https://github.com/LukasGarrido/vigilante/issues).
 
 ## Configuración
 
@@ -83,6 +84,21 @@ docker compose exec backend laravel sites:check
 ```
 
 El sitio `Target` debe salir `down`. Con `docker compose start target` vuelve a `up`.
+
+## Tareas programadas
+
+Definidas en `backend/commands/schedule.go`:
+
+| Tarea | Cuándo (UTC) | Qué hace |
+|---|---|---|
+| `sites:check` | Cada minuto, sin solaparse | Revisa los sitios |
+| `prune-checks` | A las 00:00 | Borra revisiones de más de 7 días |
+
+Una ejecución perdida con los contenedores apagados no se recupera.
+
+```powershell
+docker compose exec backend laravel schedule:list
+```
 
 ## Recarga al guardar
 

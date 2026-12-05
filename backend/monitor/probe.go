@@ -12,12 +12,12 @@ import (
 const maxBodyBytes = 64 << 10
 
 // Result is the outcome of one check. A site being down is a result, not an error.
-type Result struct {        // un tipo nuevo, solo con datos
-	Up         bool         // ¿está arriba?
-	StatusCode *int         // código HTTP, o nil
-	ResponseMs int          // cuánto tardó
-	Error      *string      // motivo del fallo, o nil
-	CheckedAt  time.Time    // cuándo se revisó
+type Result struct { // un tipo nuevo, solo con datos
+	Up         bool      // ¿está arriba?
+	StatusCode *int      // código HTTP, o nil
+	ResponseMs int       // cuánto tardó
+	Error      *string   // motivo del fallo, o nil
+	CheckedAt  time.Time // cuándo se revisó
 }
 
 // Probe requests rawURL once. Use a client from NewClient.

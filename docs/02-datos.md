@@ -22,7 +22,7 @@ Estado actual de cada sitio registrado.
 
 ## `checks`
 
-Historial de revisiones. Una tarea diaria borra las antiguas (propuesta: más de 7 días).
+Historial de revisiones. Una tarea diaria borra las de más de 7 días.
 
 | Campo | Notas |
 |---|---|
