@@ -15,10 +15,18 @@ func sites(ctx context.Context) error {
 		return err
 	}
 
-	_, _, err = model.UpdateOrCreate[models.Site](ctx,
-		db.Values{"user_id": user.ID, "url": "https://example.com"},
-		db.Values{"name": "Example"},
-	)
+	for url, name := range map[string]string{
+		"https://example.com": "Example",
+		"http://target":       "Target",
+	} {
+		_, _, err = model.UpdateOrCreate[models.Site](ctx,
+			db.Values{"user_id": user.ID, "url": url},
+			db.Values{"name": name},
+		)
+		if err != nil {
+			return err
+		}
+	}
 
-	return err
+	return nil
 }
