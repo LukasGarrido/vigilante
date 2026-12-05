@@ -9,4 +9,6 @@ var All = []db.Migration{
 	{Name: "2026_12_05_212441_create_sites_table", Run: createSitesTable},
 	{Name: "2026_12_05_214023_create_checks_table", Run: createChecksTable},
 	{Name: "2026_12_05_225111_create_incidents_table", Run: createIncidentsTable},
+	{Name: "2026_12_05_233154_create_workflow_tables", Run: createWorkflowTables},
+	{Name: "2026_12_05_233205_add_alert_columns_to_incidents_table", Run: addAlertColumnsToIncidentsTable},
 }

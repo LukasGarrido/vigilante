@@ -98,7 +98,7 @@ func Destroy(r *web.Request) *web.Response {
 	if err := auth.Authorize(r, policies.DeleteSite(&site)); err != nil {
 		return web.Fail(err)
 	}
-	if err := model.Delete(r, &site); err != nil {
+	if err := monitor.Delete(r, &site); err != nil {
 		return web.Fail(err)
 	}
 
