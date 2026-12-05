@@ -66,20 +66,17 @@ Los tipos de las respuestas se escriben a mano en cada lado. Un cambio en el JSO
 
 ## Estructura de carpetas
 
-Las carpetas marcadas con `*` se crean en su paso.
-
 ```
 backend/                Laravel Go
   bootstrap/app.go
   routes/               web.go, api.go, channels.go
   handlers/             sites, sessions, registrations: responden JSON
   models/               user.go, site.go, check.go, incident.go
-  monitor/*             probe.go, guard.go, record.go, incident.go
-  commands/             check_sites.go*, schedule.go
-  events/               site_went_down.go, site_recovered.go
+  monitor/              revisa y registra (ver abajo)
+  commands/             check_sites.go, schedule.go
+  events/               caída, recuperación, descarte y revisión
   listeners/            reaccionan a esos eventos
-  jobs/                 send_alert.go
-  workflows/*           incident.go
+  workflows/            incident.go, resend.go
   mails/                site_down.go, site_recovered.go
   policies/             cada usuario ve solo sus sitios
   database/             migrations/
@@ -105,6 +102,9 @@ compose.yaml
 | `check_all.go` | Revisa y registra varios sitios, 10 a la vez |
 | `record.go` | Guarda el resultado y detecta cambios de estado |
 | `incident.go` | Abre o cierra incidentes y emite eventos |
+| `edit.go`, `discard.go` | Edita o borra sitios y descarta sus incidentes |
+| `client.go` | Arma el cliente protegido según la configuración |
+| `prune.go` | Borra las revisiones antiguas |
 
 ## Flujo de una revisión
 
@@ -117,10 +117,10 @@ compose.yaml
 
 ## Decisiones
 
-1. **Panel y correo van separados.** El panel se pone rojo al primer fallo. Con el workflow (paso 6), el correo sale solo si el sitio sigue caído 2 minutos después.
+1. **Panel y correo van separados.** El panel se pone rojo al primer fallo. El correo sale solo si el sitio sigue caído 2 minutos después.
 2. **Un sitio caído es un resultado, no un error.** `task.Map` y `task.Each` cancelan el resto al primer error (comprobado en v0.2.0). Por eso ni un sitio caído ni un fallo al guardar uno devuelven error a `task.Map`: los fallos de guardado se juntan y se informan al final.
 3. **Sin revisiones solapadas.** `WithoutOverlapping()` y un timeout por sitio de unos 10 s. Con 100 sitios caídos y 10 a la vez, una ronda tardaría unos 100 s, así que algunas rondas se saltarán.
-4. **El revisor solo emite eventos.** No sabe de correos ni de workflows: pasar del job (paso 4) al workflow (paso 6) solo cambia el listener.
+4. **El revisor solo emite eventos.** No sabe de correos ni de workflows: pasar del job (paso 4) al workflow (paso 6) solo cambió los listeners ([alertas](03-alertas.md)).
 5. **Un solo incidente abierto por sitio.** Índice único parcial en la base de datos y `workflow.StartOnce`.
 6. **API y React separados.** Cada lado tiene sus dependencias y su imagen. Se dejó Inertia, que viene con el framework, para ganar orden e independencia; a cambio hay que escribir a mano los endpoints JSON, el login y el manejo de errores en React.
 7. **Sesión y `routes/api.go`.** En Laravel Go, `api.go` no guarda estado. Las rutas con login irán en `web.go` (sesión y CSRF), bajo el prefijo `/api` para que el proxy las reenvíe. El framework no trae rutas de login ni de registro: se escribieron en `handlers/`.

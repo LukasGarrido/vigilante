@@ -6,7 +6,7 @@ Es un proyecto para experimentar con **Laravel Go** (beta).
 
 ## Estado
 
-Proyecto base creado: API en Laravel Go y frontend en React, todavía sin funcionalidad propia. El siguiente paso es el [paso 1](https://github.com/LukasGarrido/vigilante/issues/2).
+Los 6 pasos del plan están implementados: revisión de sitios, panel en vivo y alertas por correo.
 
 ## Arrancar
 
@@ -44,7 +44,7 @@ Cada lado tiene sus dependencias y su `Dockerfile`. Todo se levanta con `compose
 |---|---|---|
 | 1 | [Arquitectura](docs/01-arquitectura.md) | Procesos, carpetas y decisiones |
 | 2 | [Datos](docs/02-datos.md) | Tablas y estados |
-| 3 | [Alertas](docs/03-alertas.md) | Job y workflow de incidentes |
+| 3 | [Alertas](docs/03-alertas.md) | Workflow de incidentes y correos |
 | 4 | [Seguridad](docs/04-seguridad.md) | SSRF y acceso |
 | 5 | [Entorno](docs/05-entorno.md) | Requisitos y comandos |
 

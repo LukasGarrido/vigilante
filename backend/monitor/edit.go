@@ -2,7 +2,6 @@ package monitor
 
 import (
 	"context"
-	"time"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -23,10 +22,8 @@ func Edit(ctx context.Context, siteID int64, name, url string) (models.Site, err
 			site.Status = StatusUnknown
 			site.LastCheckedAt, site.LastStatusCode, site.LastResponseMs = nil, nil, nil
 
-			// Closed without events: nobody recovered.
-			_, err = db.Table("incidents").WhereEq("site_id", site.ID).WhereNull("resolved_at").
-				Update(ctx, db.Values{"resolved_at": time.Now().UTC()})
-			if err != nil {
+			// Nobody recovered: the old URL's incidents are discarded.
+			if err := discardIncidents(ctx, site.ID); err != nil {
 				return models.Site{}, err
 			}
 		}

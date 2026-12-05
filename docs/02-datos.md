@@ -45,9 +45,13 @@ Una fila por caída.
 | `confirmed_at` | Sigue caído tras la espera. Nulo si fue pasajero |
 | `resolved_at` | Nulo mientras está abierto |
 | `reason` | Error o código del primer fallo |
-| `recovery_token` | Para despertar al workflow (paso 6) |
+| `down_alerted_at` | Cuándo se envió el correo "caído" |
+| `recovery_alerted_at` | Cuándo se envió el correo "recuperado" |
+| `discarded_at` | El sitio se borró o cambió de URL: ya no se avisa |
 
 Índice único parcial: `site_id` donde `resolved_at IS NULL`.
+
+Las tres últimas columnas se explican en [Alertas](03-alertas.md). Al borrar un sitio, sus incidentes se borran con él.
 
 ## Estados
 

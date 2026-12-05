@@ -1,44 +1,68 @@
 # Alertas
 
-Se construyen en dos etapas sobre los mismos eventos.
+El correo lo envía un workflow durable por incidente (`backend/workflows/incident.go`). Reemplaza al job `SendAlert` del paso 4, que avisaba al primer cambio de estado, sin esperar.
 
-## Paso 4: job en cola
-
-Un listener encola `SendAlert` al recibir `SiteWentDown` o `SiteRecovered`. El correo sale al primer cambio de estado, sin esperar.
-
-El envío va en la cola para no frenar las revisiones. Se reintenta hasta 3 veces y llega al dueño del sitio.
-
-En desarrollo los correos van a Mailpit (<http://localhost:8025>), que los guarda sin enviarlos. Laravel Go v0.2.0 solo trae `resend`, `ses`, `log` y `failover`, así que el mailer `smtp` es un transporte propio (`mails/smtp.go`), registrado en `bootstrap/app.go`.
-
-## Paso 6: workflow durable
-
-El listener de `SiteWentDown` pasa a iniciar un workflow por incidente, con `workflow.StartOnce` y una clave derivada del id del incidente.
+## El workflow
 
 ```
 primer fallo
   └─ Sleep 2 min
-       └─ revisar de nuevo
+       └─ paso "confirm": revisar de nuevo
             ├─ responde     → cerrar incidente, sin correo
             └─ sigue caído  → marcar confirmed_at
-                              correo "caído"
+                              paso "alert down": correo "caído" y down_alerted_at
                               WaitFor(recuperación)
-                              correo "recuperado"
+                              paso "alert recovery": correo "recuperado" y recovery_alerted_at
 ```
 
 - Mientras duerme o espera, el workflow no ocupa un worker.
 - Cada acción va en un paso (`run.Step` o `run.Do`) con nombre único, para que no se repita si el proceso se reinicia.
-- La revisión repetida usa `monitor` y registra el resultado igual que `sites:check`.
+- La revisión repetida usa el cliente protegido de `monitor` y registra el resultado igual que `sites:check`.
+- Lo ya enviado se lee de `incidents`, así que una ejecución nueva sigue donde quedó la anterior.
 
-## Quién avisa de la recuperación
+## Quién lo inicia y lo despierta
 
-`sites:check` sigue siendo quien detecta que el sitio volvió. El listener de `SiteRecovered` llama a `workflow.Resume` con el `recovery_token` del incidente. En esta etapa ya no envía el correo directamente.
+`monitor` solo emite eventos. Los listeners (`listeners/incidents.go`) hablan con el workflow:
+
+| Evento | Acción |
+|---|---|
+| `SiteWentDown` | `workflows.Start`: `StartOnce` con la clave `incidents.{id}` |
+| `SiteRecovered` | `workflow.Resume` con `true`: envía el correo "recuperado" |
+| `IncidentDiscarded` | `workflow.Resume` con `false`: termina sin enviar |
+
+El token es `incidents.{id}.recovered`: se deriva del id, no se guarda en la base de datos.
+
+Un `Resume` que llega antes del `WaitFor` se pierde, salvo que la ejecución haya reclamado el token al empezar. Por eso se inicia con `workflow.ClaimToken`: la señal queda guardada hasta que el workflow la espere.
+
+Un incidente se descarta (`discarded_at`) cuando se borra el sitio o cambia su URL, porque la caída era de la dirección anterior.
+
+## Avisos pendientes
+
+La tarea `resend-alerts` (cada minuto, `workflows/resend.go`) busca avisos con más de 10 minutos sin enviar:
+
+| Falta | Qué hace |
+|---|---|
+| El correo "caído" de un incidente abierto | Inicia el workflow |
+| El correo "recuperado" de un incidente cerrado | Despierta al workflow; si ya no existe, inicia otro |
+
+Cubre dos casos: el proceso muere entre guardar el incidente e iniciar el workflow, o el envío falla en sus 3 intentos. Si el proceso muere entre enviar y anotarlo, el correo puede repetirse: es preferible a perderlo.
+
+Un incidente que se cerró sin haber avisado la caída no genera ningún correo.
+
+## Envío
+
+En desarrollo los correos van a Mailpit (<http://localhost:8025>), que los guarda sin enviarlos. Laravel Go v0.2.0 solo trae `resend`, `ses`, `log` y `failover`, así que el mailer `smtp` es un transporte propio (`mails/smtp.go`), registrado en `bootstrap/app.go`. Llegan al dueño del sitio.
 
 ## Casos a cubrir con pruebas
+
+En `backend/workflows/` (`incident_test.go`, `resend_test.go`) y `backend/monitor/incident_test.go`.
 
 | Caso | Resultado esperado |
 |---|---|
 | Se recupera antes de los 2 minutos | Ningún correo |
-| Se recupera entre confirmar y empezar a esperar | El workflow relee el incidente tras guardar el token y no se queda esperando |
+| La segunda revisión ya responde | Ningún correo |
+| Se recupera entre confirmar y empezar a esperar | La señal queda guardada y se envía "recuperado" |
 | El worker se reinicia a mitad | No se repiten correos ya enviados |
-| El sitio se borra con un incidente abierto | El workflow se cancela o termina sin enviar |
+| El sitio se borra o cambia de URL con un incidente abierto | El workflow termina sin enviar más |
 | Dos fallos seguidos | Un solo incidente y un solo workflow |
+| El workflow no llegó a iniciarse o perdió la recuperación | `resend-alerts` envía lo que falta |
