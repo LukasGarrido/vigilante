@@ -15,7 +15,7 @@ Tener Go y Node en la máquina es opcional: solo sirve para el autocompletado de
 docker compose up -d --build
 ```
 
-La aplicación queda en <http://localhost:5173> y la API en <http://localhost:8000>. El primer arranque tarda más: instala dependencias, crea `backend/.env` si falta y ejecuta las migraciones.
+La aplicación queda en <http://localhost:5173> y la API en <http://localhost:8000>. El primer arranque tarda más: instala dependencias, crea `backend/.env` si falta, genera las claves y ejecuta las migraciones.
 
 ```powershell
 docker compose logs -f
@@ -38,8 +38,9 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 | `postgres` | Base de datos | ninguno |
 | `target` | Sitio de prueba (nginx) | ninguno |
 | `mailpit` | Bandeja de correos de desarrollo | 8025 |
+| `reverb` | WebSockets (se llega a través del frontend) | ninguno |
 
-`reverb` se añade en su [issue](https://github.com/LukasGarrido/vigilante/issues/6).
+El panel está en <http://localhost:5173>. Con los datos de `db:seed` se entra con el usuario definido en `backend/database/seeders/seeders.go`.
 
 ## Configuración
 
@@ -52,6 +53,10 @@ Los datos de PostgreSQL se conservan al apagar. `docker compose down -v` los bor
 | `VITE_USE_POLLING` | `compose.yaml` | Detectar cambios por sondeo |
 | `MONITOR_ALLOWED_HOSTS` | `compose.yaml` | Excepciones internas `host:puerto`. Prohibidas en producción |
 | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT` | `compose.yaml` | Envío SMTP a Mailpit. `MAIL_USERNAME` y `MAIL_PASSWORD` si el servidor pide acceso |
+| `BROADCAST_CONNECTION`, `REVERB_HOST`, `REVERB_PORT` | `compose.yaml` | Conexión con Reverb |
+| `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` | `backend/.env` | Credenciales de Reverb. Se generan en el primer arranque |
+| `REVERB_URL` | `compose.yaml` | A dónde reenvía Vite el WebSocket |
+| `ALLOW_REGISTRATION`, `MAX_SITES_PER_USER` | `compose.yaml`, `backend/.env` | Registro y límite de sitios |
 | `MONITOR_TIMEOUT` | `backend/.env` | Segundos por revisión (10 por defecto) |
 
 Lo que define `compose.yaml` tiene prioridad sobre `backend/.env`. `backend/.env.example` lista el resto de opciones.

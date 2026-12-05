@@ -18,7 +18,11 @@ El contenedor `target` está en la red interna. Se permite con una lista explíc
 
 - Cada usuario ve y modifica solo sus sitios (`policies/`).
 - Los canales de broadcasting son privados y se autorizan por usuario.
-- Si se publica: registro de usuarios cerrado al principio y un máximo de sitios por usuario.
+- El permiso del canal se comprueba solo al suscribirse. Al entrar o salir, el frontend avisa a las demás pestañas para que cierren su conexión. No alcanza a otros navegadores o dispositivos.
+- Registro cerrado por defecto (`ALLOW_REGISTRATION`; compose lo abre en desarrollo) y máximo de sitios por usuario (`MAX_SITES_PER_USER`, 20).
+- Solo los intentos fallidos de login cuentan para el límite de 5 por minuto.
+- Un sitio ajeno responde 404, para no revelar que existe.
+- Registrar una dirección interna no se rechaza: se bloquea al conectar y el sitio aparece caído.
 
 ## Frontend y backend
 
