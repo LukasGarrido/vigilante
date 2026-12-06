@@ -12,13 +12,15 @@ type Props = {
     // La latencia media de los sitios en tramos de media hora, y la CPU de la máquina en tramos de 5 minutos.
     latency: (number | null)[];
     cpu: (number | null)[];
+    // La memoria de la máquina, en los mismos tramos que la CPU.
+    memory: (number | null)[];
     // Hora a la que terminan ambas series.
     end: number;
 };
 
-// Dos series en la misma gráfica y el mismo eje de tiempo, cada una con su escala:
-// la CPU de 0 a 100 % y la latencia de 0 a su máximo. Si suben juntas, algo las une.
-export default function CorrelationChart({ latency, cpu, end }: Props) {
+// Tres series en la misma gráfica y el mismo eje de tiempo: la CPU y la memoria de 0 a 100 %
+// y la latencia de 0 a su máximo (la memoria va a rayas para distinguirla de la CPU sin depender del color). Si suben juntas, algo las une.
+export default function CorrelationChart({ latency, cpu, memory, end }: Props) {
     const area = useRef<HTMLDivElement>(null);
     const [hover, setHover] = useState<number | null>(null);
 
@@ -45,19 +47,24 @@ export default function CorrelationChart({ latency, cpu, end }: Props) {
     const time = hover === null ? 0 : end - DAY + hover * DAY;
     const latencyNow = at(latency);
     const cpuNow = at(cpu);
+    const memoryNow = at(memory);
 
     return (
         <section className="rounded-lg border border-hair bg-surface p-4 shadow-card">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-[15px] font-bold">Latencia y CPU</h3>
-                <span className="flex gap-3 text-xs text-ink-2">
+                <h3 className="text-[15px] font-bold">Latencia, CPU y memoria</h3>
+                <span className="flex flex-wrap gap-3 text-xs text-ink-2">
                     <span className="flex items-center gap-1">
                         <i aria-hidden="true" className="inline-block h-0.5 w-4" style={{ background: 'var(--info)' }} />
                         Latencia de los sitios (hasta {Math.round(max)} ms)
                     </span>
                     <span className="flex items-center gap-1">
                         <i aria-hidden="true" className="inline-block h-0.5 w-4" style={{ background: 'var(--button)' }} />
-                        CPU de la máquina (0 a 100 %)
+                        CPU (0 a 100 %)
+                    </span>
+                    <span className="flex items-center gap-1">
+                        <i aria-hidden="true" className="inline-block w-4 border-t-2 border-dashed" style={{ borderColor: 'var(--up)' }} />
+                        Memoria (0 a 100 %)
                     </span>
                 </span>
             </div>
@@ -65,7 +72,7 @@ export default function CorrelationChart({ latency, cpu, end }: Props) {
                 ref={area}
                 className="relative mt-1 touch-pan-y rounded"
                 role="img"
-                aria-label="Latencia de los sitios y CPU de la máquina en las últimas 24 horas"
+                aria-label="Latencia de los sitios, y CPU y memoria de la máquina en las últimas 24 horas"
                 onPointerMove={point}
                 onPointerDown={point}
                 onPointerLeave={() => setHover(null)}
@@ -75,6 +82,9 @@ export default function CorrelationChart({ latency, cpu, end }: Props) {
                     {hover !== null && <line x1={x(hover)} x2={x(hover)} y1="0" y2={HEIGHT - PAD} stroke="var(--field)" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />}
                     {path(cpu, (value) => value / 100).map((d) => (
                         <path key={`c${d}`} d={d} fill="none" stroke="var(--button)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.85" />
+                    ))}
+                    {path(memory, (value) => value / 100).map((d) => (
+                        <path key={`m${d}`} d={d} fill="none" stroke="var(--up)" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.9" />
                     ))}
                     {path(latency, (value) => value / max).map((d) => (
                         <path key={`l${d}`} d={d} fill="none" stroke="var(--info)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -95,6 +105,8 @@ export default function CorrelationChart({ latency, cpu, end }: Props) {
                             <dd className="text-right font-semibold">{latencyNow === null || latencyNow === undefined ? 'sin respuesta' : `${latencyNow} ms`}</dd>
                             <dt className="text-ink-2">CPU</dt>
                             <dd className="text-right font-semibold">{cpuNow === null || cpuNow === undefined ? 'sin datos' : `${cpuNow} %`}</dd>
+                            <dt className="text-ink-2">Memoria</dt>
+                            <dd className="text-right font-semibold">{memoryNow === null || memoryNow === undefined ? 'sin datos' : `${memoryNow} %`}</dd>
                         </dl>
                     </div>
                 )}

@@ -42,7 +42,7 @@ export default function SystemsPage({ onLogout }: { onLogout: () => void }) {
                 <div className="rounded-lg border border-dashed border-field bg-surface p-8 text-center">
                     <p className="font-display text-xl font-bold">Todavía no tienes sistemas</p>
                     <p className="mx-auto mt-2 max-w-md text-ink-2">
-                        Un sistema junta lo que corre en una máquina con los sitios que muestran cómo responde, para ver su latencia junto a la CPU.
+                        Un sistema junta lo que corre en una máquina con los sitios que muestran cómo responde, para ver su latencia junto a la CPU y la memoria.
                     </p>
                 </div>
             )}

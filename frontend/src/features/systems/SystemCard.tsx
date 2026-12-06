@@ -51,6 +51,7 @@ export default function SystemCard({ system, sites, machines, systems, allSites,
     ].filter(Boolean);
     const state = trouble.length ? { label: trouble.join(' · '), tone: 'border-down bg-surface' } : sites.length ? { label: 'Todo en orden', tone: 'border-up bg-up-plane' } : { label: 'Sin sitios', tone: 'border-field bg-sunk' };
     const cpu = machine?.buckets.map((bucket) => bucket.cpu_avg) ?? [];
+    const memory = machine?.buckets.map((bucket) => bucket.memory_percent) ?? [];
 
     return (
         <li className={`flex flex-col gap-3 rounded-lg border p-4 shadow-card ${trouble.length ? 'border-down bg-down-plane' : 'border-hair bg-surface'}`}>
@@ -108,9 +109,9 @@ export default function SystemCard({ system, sites, machines, systems, allSites,
                             )}
                             {machine && <ProcessList processes={machine.processes} online={machine.online} />}
                             {machine && sites.length > 0 ? (
-                                <CorrelationChart latency={averageLatency(sites.map((site) => histories[site.id]))} cpu={cpu} end={at} />
+                                <CorrelationChart latency={averageLatency(sites.map((site) => histories[site.id]))} cpu={cpu} memory={memory} end={at} />
                             ) : (
-                                <p className="text-ink-2">Para ver la latencia junto a la CPU, elige una máquina y al menos un sitio.</p>
+                                <p className="text-ink-2">Para ver la latencia junto a la CPU y la memoria, elige una máquina y al menos un sitio.</p>
                             )}
                             <div className="flex flex-wrap justify-end gap-2">
                                 <Button variant="secondary" onClick={() => setMode('edit')}>
