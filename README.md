@@ -15,7 +15,7 @@ Registras URLs y la app las revisa cada minuto: si una se cae, el panel cambia a
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 [![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-yellow)](LICENSE)
 
-[Arquitectura](docs/01-arquitectura.md) · [Datos](docs/02-datos.md) · [Alertas](docs/03-alertas.md) · [Seguridad](docs/04-seguridad.md) · [Entorno](docs/05-entorno.md)
+[Guía de usuario](docs/guia-de-usuario.md) · [Arquitectura](docs/01-arquitectura.md) · [Datos](docs/02-datos.md) · [Alertas](docs/03-alertas.md) · [Seguridad](docs/04-seguridad.md) · [Entorno](docs/05-entorno.md)
 
 </div>
 
@@ -93,6 +93,7 @@ El panel queda en <http://localhost:5173>, donde puedes crear una cuenta. Los co
 
 | Documento | Contenido |
 |---|---|
+| [Guía de usuario](docs/guia-de-usuario.md) | Cómo desplegar y cómo se usa |
 | [Arquitectura](docs/01-arquitectura.md) | Procesos, carpetas y decisiones |
 | [Datos](docs/02-datos.md) | Tablas y estados |
 | [Alertas](docs/03-alertas.md) | Workflow de incidentes y correos |
