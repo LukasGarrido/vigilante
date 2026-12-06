@@ -1,4 +1,4 @@
-import type { Period } from './api';
+import type { Bucket, Period } from './api';
 import { span } from './format';
 
 // El revisor pasa cada minuto: una revisión equivale a un minuto vigilado.
@@ -17,6 +17,18 @@ export function availability({ checks, successes }: Period) {
 }
 
 export const watched = ({ checks, expected }: Period) => span(Math.min(checks, expected) * CHECK_EVERY);
+
+// Media de las respuestas de esos tramos, o null si nada respondió.
+export function averageResponse(buckets: Bucket[]) {
+    let responses = 0;
+    let sum = 0;
+    for (const bucket of buckets) {
+        responses += bucket.responses;
+        sum += (bucket.avg_response_ms ?? 0) * bucket.responses;
+    }
+
+    return responses ? Math.round(sum / responses) : null;
+}
 
 export const total = (periods: Period[]): Period =>
     periods.reduce(

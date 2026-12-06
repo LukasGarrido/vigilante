@@ -3,11 +3,12 @@ import { since, span } from './format';
 import { availability, isPartial, watched } from './metrics';
 
 // Lo que se ve siempre en la tarjeta.
-export function Availability({ metrics, now }: { metrics: Metrics; now: number }) {
+export function Availability({ metrics, response, now }: { metrics: Metrics; response: number | null; now: number }) {
     return (
         <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-ink-2 tabular-nums">
             <Figure label="24 h" period={metrics.day} length="24 h" />
             <Figure label="7 d" period={metrics.week} length="7 d" />
+            {response !== null && <span>Media 24 h: {response} ms</span>}
             {metrics.calm_since && <span className="ml-auto">Sin caídas {since(metrics.calm_since, now).toLowerCase()}</span>}
         </p>
     );

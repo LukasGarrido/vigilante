@@ -3,6 +3,7 @@ import Button from '../../components/Button';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import type { Site, SiteData, SiteHistory } from './api';
 import { since } from './format';
+import { averageResponse } from './metrics';
 import OutageTable from './OutageTable';
 import { Availability, Details } from './Reliability';
 import ResponseChart from './ResponseChart';
@@ -57,7 +58,7 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
             {history && (
                 <>
                     <UptimeBar buckets={history.buckets} now={now} />
-                    <Availability metrics={history.metrics} now={now} />
+                    <Availability metrics={history.metrics} response={averageResponse(history.buckets)} now={now} />
                 </>
             )}
 
