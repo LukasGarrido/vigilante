@@ -4,6 +4,8 @@ import Button from './Button';
 type Props = {
     title: string;
     confirmLabel: string;
+    // `danger` para lo que no se puede deshacer; `primary` para lo corriente.
+    tone?: 'danger' | 'primary';
     onConfirm: () => Promise<void>;
     onClose: () => void;
     children: ReactNode;
@@ -11,7 +13,7 @@ type Props = {
 
 // Aviso antes de algo que no se puede deshacer. El <dialog> nativo retiene el foco,
 // se cierra con Escape y deja inerte el resto de la página.
-export default function ConfirmDialog({ title, confirmLabel, onConfirm, onClose, children }: Props) {
+export default function ConfirmDialog({ title, confirmLabel, tone = 'danger', onConfirm, onClose, children }: Props) {
     const dialog = useRef<HTMLDialogElement>(null);
     const heading = useId();
     const body = useId();
@@ -42,12 +44,15 @@ export default function ConfirmDialog({ title, confirmLabel, onConfirm, onClose,
                     Cancelar
                 </Button>
                 <Button
-                    variant="danger"
+                    variant={tone}
                     disabled={working}
                     onClick={async () => {
                         setWorking(true);
-                        await onConfirm();
-                        close();
+                        try {
+                            await onConfirm();
+                        } finally {
+                            close();
+                        }
                     }}
                 >
                     {confirmLabel}

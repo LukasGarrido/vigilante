@@ -16,6 +16,8 @@ const looks = {
     unknown: { label: 'Sin revisar', card: 'border-hair bg-surface', chip: 'border-field bg-sunk' },
 };
 
+type Change = { data: SiteData; resolve: () => void; reject: (failure: unknown) => void };
+
 type Props = {
     site: Site;
     history?: SiteHistory;
@@ -27,6 +29,8 @@ type Props = {
 export default function SiteCard({ site, history, now, onUpdate, onDelete }: Props) {
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<'view' | 'edit' | 'delete'>('view');
+    // Lo que el formulario espera: se resuelve o se rechaza según lo que decida la persona.
+    const [change, setChange] = useState<Change | null>(null);
     const look = looks[site.status];
     const outage = site.status === 'down' ? history?.outages.find((item) => !item.resolved_at) : undefined;
 
@@ -75,9 +79,10 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
                         <SiteForm
                             initial={site}
                             submitLabel="Guardar"
-                            onSubmit={async (data) => {
-                                await onUpdate(data);
-                                setMode('view');
+                            onSubmit={(data) => {
+                                if (data.name === site.name && data.url === site.url) return Promise.resolve(void setMode('view'));
+
+                                return new Promise<void>((resolve, reject) => setChange({ data, resolve, reject }));
                             }}
                             onCancel={() => setMode('view')}
                         />
@@ -92,6 +97,44 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
                         </div>
                     )}
                 </div>
+            )}
+
+            {change && (
+                <ConfirmDialog
+                    title={change.data.url === site.url ? '¿Guardar los cambios?' : '¿Cambiar la URL?'}
+                    confirmLabel={change.data.url === site.url ? 'Guardar cambios' : 'Cambiar URL'}
+                    tone={change.data.url === site.url ? 'primary' : 'danger'}
+                    onConfirm={async () => {
+                        try {
+                            await onUpdate(change.data);
+                            change.resolve();
+                            setMode('view');
+                        } catch (failure) {
+                            change.reject(failure);
+                        }
+                        setChange(null);
+                    }}
+                    // Cancelar o Escape: el formulario sigue abierto, tal como estaba.
+                    onClose={() => {
+                        change.resolve();
+                        setChange(null);
+                    }}
+                >
+                    {change.data.url === site.url ? (
+                        <p>
+                            El nombre cambiará de <strong className="text-ink">{site.name}</strong> a <strong className="text-ink">{change.data.name}</strong>. La URL y el historial no cambian.
+                        </p>
+                    ) : (
+                        <>
+                            <p>
+                                <strong className="text-ink">{change.data.name}</strong> pasará de {site.url} a {change.data.url}.
+                            </p>
+                            <p className="mt-2">
+                                Se borrarán las revisiones de la dirección anterior, se descartarán sus caídas sin cerrar y el sitio quedará «Sin revisar» hasta la próxima revisión.
+                            </p>
+                        </>
+                    )}
+                </ConfirmDialog>
             )}
 
             {mode === 'delete' && (

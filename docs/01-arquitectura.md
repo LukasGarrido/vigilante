@@ -143,7 +143,7 @@ compose.yaml
 
   Límites: un incidente abierto sigue sumando tiempo caído aunque no se haya revisado (contenedores apagados). Al cambiar la URL se borran las revisiones de la anterior; las caídas que ya se habían avisado por completo siguen en la lista y en la cuenta de 7 días.
 - **Orden.** La lista se puede ordenar por caídos primero, más lentos (media de 24 horas) o menor disponibilidad (24 horas); los sitios sin datos van al final. La caja "Respuesta" nombra al más lento.
-- **Borrado.** Borrar un sitio pide confirmación en un modal (`components/ConfirmDialog.tsx`, sobre el `<dialog>` nativo). El foco empieza en "Cancelar" y Escape lo cierra.
+- **Confirmaciones.** Borrar un sitio y guardar cambios en uno piden confirmación en un modal (`components/ConfirmDialog.tsx`, sobre el `<dialog>` nativo). El foco empieza en "Cancelar" y Escape lo cierra. Cambiar la URL avisa de que se borran las revisiones anteriores; un cambio solo de nombre no; sin cambios no pregunta.
 - **Estilo.** Los colores son variables CSS en `frontend/src/index.css`, con tema claro y oscuro. Manda lo elegido con el botón de tema (se guarda en el navegador) y, si no, el sistema. El tema guardado se aplica antes de pintar con `frontend/public/theme.js`.
 - **Secciones.** El menú lateral tiene "Sitios" (`/`), "Tu equipo" (`/computer`) y "Tus servidores" (`/servers`). Las dos últimas solo anuncian que llegarán ([issue 20](https://github.com/LukasGarrido/vigilante/issues/20)). No hay router: `components/sections.ts` usa la API de historial.
 - **Entrada.** Una tarjeta centrada en dos columnas: la marca sobre la banda oscura y el formulario al lado. En pantallas angostas la banda queda arriba, solo con la marca.
