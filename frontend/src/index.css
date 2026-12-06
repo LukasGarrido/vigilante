@@ -1,27 +1,28 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/outfit';
-@import '@fontsource-variable/syne';
+@import '@fontsource-variable/fraunces';
 
-/* La paleta violeta (50 a 950) es la única fuente de los neutros y del color de marca. */
+/* Paleta «papel y tinta» (50 a 950). Conserva el nombre iris-* para no tocar los componentes:
+   50-400 papel, 500 y 800-950 tinta, 600-700 verde de marca. */
 :root {
-    --iris-50: #f0f2fd;
-    --iris-100: #e4e7fb;
-    --iris-200: #cdd2f8;
-    --iris-300: #afb4f2;
-    --iris-400: #8f8fea;
-    --iris-500: #7b73e1;
-    --iris-600: #6a58d3;
-    --iris-700: #5c49b9;
-    --iris-800: #4b3d96;
-    --iris-900: #3f3778;
-    --iris-950: #211c3c;
+    --iris-50: #f6f1e7;
+    --iris-100: #ece4d3;
+    --iris-200: #ddd3bf;
+    --iris-300: #c4b79d;
+    --iris-400: #a39682;
+    --iris-500: #7a705f;
+    --iris-600: #2f6b45;
+    --iris-700: #265738;
+    --iris-800: #4a4234;
+    --iris-900: #2e2920;
+    --iris-950: #23201a;
 }
 
 /* Claro por omisión; oscuro si lo pide el sistema o la persona (`data-theme` en <html>). */
 :root {
     color-scheme: light;
     --ground: var(--iris-50);
-    --surface: #ffffff;
+    --surface: #fffdf8;
     --sunk: var(--iris-100);
     --ink: var(--iris-950);
     --ink-2: var(--iris-800);
@@ -33,12 +34,12 @@
     --band: color-mix(in srgb, var(--iris-900) 55%, var(--iris-950));
     --band-ink: var(--iris-100);
     --band-muted: var(--iris-300);
-    --up: #23764a;
-    --up-plane: #d6ecdf;
-    --down: #b84a3e;
-    --down-plane: #f5dbd6;
-    --info: #2b6cb0;
-    --info-plane: #dce8f6;
+    --up: #2f6b45;
+    --up-plane: #dfeadf;
+    --down: #b3382a;
+    --down-plane: #f6dcd6;
+    --info: #2b5f8a;
+    --info-plane: #dce8f2;
     --neg: #a33d32;
     --shadow:
         0 0 0 1px color-mix(in srgb, var(--iris-950) 8%, transparent),
@@ -46,26 +47,25 @@
     --shadow-lg:
         0 2px 4px color-mix(in srgb, var(--iris-800) 16%, transparent),
         0 14px 32px -14px color-mix(in srgb, var(--iris-800) 30%, transparent);
-    --glow-a: color-mix(in srgb, var(--iris-600) 10%, transparent);
-    --glow-b: color-mix(in srgb, var(--iris-300) 6%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) {
         color-scheme: dark;
-        --ground: #0e0e11;
+        --ground: #15130f;
         --surface: color-mix(in srgb, white 5%, var(--ground));
         --sunk: color-mix(in srgb, white 9%, var(--ground));
         --ink: var(--iris-50);
         --ink-2: var(--iris-300);
         --hair: color-mix(in srgb, white 13%, var(--ground));
         --focus: var(--iris-300);
-        --button-hover: var(--iris-500);
+        --button: #4a845d;
+    --button-hover: #5b9a70;
         --band: var(--ground);
-        --up-plane: #12432d;
-        --down-plane: #5c2620;
-        --info-plane: #173a66;
-        --neg: #ef9a8f;
+        --up-plane: #1d3a28;
+        --down-plane: #4a2019;
+        --info-plane: #1c3550;
+        --neg: #f0a090;
         --shadow:
             0 1px 2px color-mix(in srgb, var(--iris-950) 60%, transparent),
             0 8px 22px -12px color-mix(in srgb, var(--iris-950) 60%, transparent),
@@ -74,26 +74,25 @@
             0 2px 4px color-mix(in srgb, var(--iris-950) 60%, transparent),
             0 16px 36px -14px color-mix(in srgb, var(--iris-950) 60%, transparent),
             0 0 0 1px color-mix(in srgb, var(--iris-300) 9%, transparent);
-        --glow-a: color-mix(in srgb, var(--iris-600) 18%, transparent);
-        --glow-b: color-mix(in srgb, var(--iris-300) 7%, transparent);
-    }
+            }
 }
 
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --ground: #0e0e11;
+    --ground: #15130f;
     --surface: color-mix(in srgb, white 5%, var(--ground));
     --sunk: color-mix(in srgb, white 9%, var(--ground));
     --ink: var(--iris-50);
     --ink-2: var(--iris-300);
     --hair: color-mix(in srgb, white 13%, var(--ground));
     --focus: var(--iris-300);
-    --button-hover: var(--iris-500);
+    --button: #4a845d;
+    --button-hover: #5b9a70;
     --band: var(--ground);
-    --up-plane: #12432d;
-    --down-plane: #5c2620;
-    --info-plane: #173a66;
-    --neg: #ef9a8f;
+    --up-plane: #1d3a28;
+    --down-plane: #4a2019;
+    --info-plane: #1c3550;
+    --neg: #f0a090;
     --shadow:
         0 1px 2px color-mix(in srgb, var(--iris-950) 60%, transparent),
         0 8px 22px -12px color-mix(in srgb, var(--iris-950) 60%, transparent),
@@ -102,13 +101,11 @@
         0 2px 4px color-mix(in srgb, var(--iris-950) 60%, transparent),
         0 16px 36px -14px color-mix(in srgb, var(--iris-950) 60%, transparent),
         0 0 0 1px color-mix(in srgb, var(--iris-300) 9%, transparent);
-    --glow-a: color-mix(in srgb, var(--iris-600) 18%, transparent);
-    --glow-b: color-mix(in srgb, var(--iris-300) 7%, transparent);
 }
 
 @theme inline {
     --font-sans: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Syne Variable', 'Outfit Variable', sans-serif;
+    --font-display: 'Fraunces Variable', Georgia, serif;
     --color-ground: var(--ground);
     --color-surface: var(--surface);
     --color-sunk: var(--sunk);
@@ -137,18 +134,6 @@
     body {
         @apply min-h-screen bg-ground font-sans text-sm text-ink;
         -webkit-tap-highlight-color: color-mix(in srgb, var(--button) 18%, transparent);
-    }
-
-    /* Una luz ambiental muy tenue en el fondo. */
-    body::before {
-        content: '';
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        background:
-            radial-gradient(70% 50% at 100% 0%, var(--glow-a), transparent 70%),
-            radial-gradient(60% 45% at 30% 100%, var(--glow-b), transparent 75%);
     }
 
     * {
