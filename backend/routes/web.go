@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -17,7 +18,8 @@ import (
 // Web holds everything that needs the session. These routes live under /api so
 // the frontend proxy forwards them, but unlike routes/api.go they check CSRF.
 func Web(route *routing.Router, cfg *config.Config) {
-	api := route.Prefix("/api")
+	// Answers carry the user's data: no browser or proxy should keep them.
+	api := route.Prefix("/api").Middleware(middleware.CacheHeaders{Private: true, NoStore: true})
 
 	api.Get("/session", sessions.Show)
 	api.Post("/session", sessions.Store)

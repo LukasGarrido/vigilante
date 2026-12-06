@@ -1,4 +1,4 @@
-// La elección de la persona manda; sin ella decide el sistema. El tema guardado lo aplica index.html antes de pintar.
+// La elección de la persona manda; sin ella decide el sistema. El tema guardado lo aplica public/theme.js antes de pintar.
 const root = document.documentElement;
 let changing = false;
 
