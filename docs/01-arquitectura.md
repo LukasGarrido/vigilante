@@ -59,6 +59,7 @@ Solo se hablan por HTTP y WebSockets. No comparten código ni dependencias.
 | `PUT`, `DELETE /api/sites/{id}` | Editar y borrar | Sí |
 | `GET /api/history` | Últimas 24 horas, caídas recientes y métricas de cada sitio del usuario | Sí |
 | `GET /api/machines` | El equipo y los servidores del usuario, con su estado, la última medición y 24 horas en tramos de 5 minutos | Sí |
+| `GET /api/machines/{id}?range=` | Una máquina del usuario en un rango: `1h`, `6h`, `24h` (por defecto) o `7d`. Rango desconocido responde 422 y una máquina ajena, 404 | Sí |
 | `GET`, `POST`, `DELETE /api/computer` | Ver, conectar y desconectar el equipo del usuario | Sí |
 | `POST /api/servers`, `DELETE /api/servers/{id}` | Conectar y desconectar un servidor (hasta 10) | Sí |
 | `POST /api/computer/key`, `POST /api/servers/{id}/key` | Crear una clave nueva; la anterior deja de valer | Sí |
@@ -154,7 +155,17 @@ compose.yaml
 - **Orden.** La lista se puede ordenar por caídos primero, más lentos (media de 24 horas) o menor disponibilidad (24 horas); los sitios sin datos van al final. La caja "Respuesta" nombra al más lento.
 - **Confirmaciones.** Borrar un sitio y guardar cambios en uno piden confirmación en un modal (`components/ConfirmDialog.tsx`, sobre el `<dialog>` nativo). El foco empieza en "Cancelar" y Escape lo cierra. Cambiar la URL avisa de que se borran las revisiones anteriores; un cambio solo de nombre no; sin cambios no pregunta.
 - **Estilo.** Los colores son variables CSS en `frontend/src/index.css`, con tema claro y oscuro. Manda lo elegido con el botón de tema (se guarda en el navegador) y, si no, el sistema. El tema guardado se aplica antes de pintar con `frontend/public/theme.js`.
-- **Secciones.** El menú lateral tiene "Sitios" (`/`), "Tu equipo" (`/computer`) y "Tus servidores" (`/servers`). Las dos últimas solo anuncian que llegarán ([issue 20](https://github.com/LukasGarrido/vigilante/issues/20)). No hay router: `components/sections.ts` usa la API de historial.
+- **Secciones.** El menú lateral tiene "Sitios" (`/`), "Tu equipo" (`/computer`), "Tus servidores" (`/servers`) y "Sistemas" (`/systems`, todavía solo un anuncio, [issue 22](https://github.com/LukasGarrido/vigilante/issues/22)). No hay router: `components/sections.ts` define las direcciones y el servidor abierto en su dashboard es estado de la pantalla.
+- **Dashboard de servidores.** "Tus servidores" abre con una vista general (en línea, CPU media, disco más lleno) y una tarjeta por servidor. Al pulsar una se abre su dashboard: selector de rango, cifras de ahora, resumen del rango (CPU media y pico, pico de memoria, tiempo sin datos), una franja con los tramos que enviaron datos y las gráficas con una línea roja en el 90 %. El rango decide el tamaño de los tramos, para que cada gráfica tenga entre 60 y 290 puntos:
+
+  | Rango | Tramos |
+  |---|---|
+  | 1 h | 60 de 1 minuto |
+  | 6 h | 72 de 5 minutos |
+  | 24 h | 288 de 5 minutos |
+  | 7 d | 168 de 1 hora |
+
+  La base de datos promedia los reportes de cada tramo; el resumen del rango se calcula en el navegador con esos mismos tramos.
 - **Entrada.** Una tarjeta centrada en dos columnas: la marca sobre la banda oscura y el formulario al lado. En pantallas angostas la banda queda arriba, solo con la marca.
 - **Efectos.** El tema nuevo se abre en círculo desde su botón (icono de sol o luna, también en la pantalla de entrada); la barra lateral se oculta con una transición y en pantallas angostas queda tras el botón "Menú"; los botones y campos cambian con suavidad. Con "reducir movimiento" activado no hay animaciones.
 - **Esperas.** En las acciones de la persona (guardar, borrar, entrar) aparece una barra fina a los 150 ms, el contenido se atenúa a los 500 ms y a los 3 s sale un aviso. Las lecturas automáticas no avisan.

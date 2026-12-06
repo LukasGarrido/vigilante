@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { dateTime } from '../sites/format';
-import { BUCKET_MS, type Bucket } from './api';
+import { ranges, type Bucket, type RangeName } from './api';
 
 const WIDTH = 600;
 const HEIGHT = 72;
@@ -14,15 +14,22 @@ type Props = {
     // El valor de cada tramo, de 0 a 100, y una línea extra opcional (el pico).
     value: (bucket: Bucket) => number | null;
     peak?: (bucket: Bucket) => number | null;
-    // Hora a la que termina el último tramo.
+    // Hora a la que termina el último tramo, y lo que dura cada uno.
     end: number;
+    bucketMs: number;
+    range: RangeName;
+    // Una línea de umbral, en %.
+    limit?: number;
     // Más alto, para la gráfica principal.
     tall?: boolean;
 };
 
 // Una escala fija de 0 a 100 %: un disco al 60 % no debe verse igual que uno al 95 %.
 // Los puntos se unen solo si son contiguos. Al pasar el cursor, o con las flechas, se ve ese tramo.
-export default function MetricChart({ title, buckets, value, peak, end, tall }: Props) {
+export default function MetricChart({ title, buckets, value, peak, end, bucketMs, range, limit, tall }: Props) {
+    const found = ranges.find((item) => item.name === range);
+    const long = found?.long ?? range;
+    const recent = found?.recent ?? range;
     const area = useRef<HTMLDivElement>(null);
     const [hover, setHover] = useState<number | null>(null);
 
@@ -52,7 +59,7 @@ export default function MetricChart({ title, buckets, value, peak, end, tall }: 
     }
 
     const bucket = hover === null ? undefined : buckets[hover];
-    const start = hover === null ? 0 : end - (buckets.length - hover) * BUCKET_MS;
+    const start = hover === null ? 0 : end - (buckets.length - hover) * bucketMs;
     const hoverValue = bucket ? value(bucket) : null;
     const hoverPeak = bucket && peak ? peak(bucket) : null;
 
@@ -60,7 +67,7 @@ export default function MetricChart({ title, buckets, value, peak, end, tall }: 
         <section className="rounded-lg border border-hair bg-surface p-4 shadow-card">
             <div className="flex items-baseline justify-between gap-2">
                 <h3 className="text-[15px] font-bold">{title}</h3>
-                <span className="text-xs text-ink-2">Últimas 24 horas</span>
+                <span className="text-xs text-ink-2">{recent}</span>
             </div>
             {!reported ? (
                 <p className="mt-2 text-ink-2">Sin datos en las últimas 24 horas.</p>
@@ -71,7 +78,7 @@ export default function MetricChart({ title, buckets, value, peak, end, tall }: 
                         className="relative mt-1 touch-pan-y rounded focus-visible:outline-2"
                         tabIndex={0}
                         role="group"
-                        aria-label={`${title}, en tramos de cinco minutos. Usa las flechas para recorrerlo.`}
+                        aria-label={`${title}. ${recent}. Usa las flechas para recorrerlo.`}
                         onPointerMove={point}
                         onPointerDown={point}
                         onPointerLeave={() => setHover(null)}
@@ -81,6 +88,9 @@ export default function MetricChart({ title, buckets, value, peak, end, tall }: 
                         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" className={`block w-full ${tall ? 'h-32' : 'h-20'}`} aria-hidden="true">
                             <line x1="0" x2={WIDTH} y1={HEIGHT - PAD} y2={HEIGHT - PAD} stroke="var(--hair)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
                             <line x1="0" x2={WIDTH} y1={y(100)} y2={y(100)} stroke="var(--hair)" strokeWidth="1" strokeDasharray="2 4" vectorEffect="non-scaling-stroke" />
+                            {limit !== undefined && (
+                                <line x1="0" x2={WIDTH} y1={y(limit)} y2={y(limit)} stroke="var(--down)" strokeWidth="1" strokeDasharray="4 4" opacity="0.7" vectorEffect="non-scaling-stroke" />
+                            )}
                             {hover !== null && (
                                 <line x1={x(hover)} x2={x(hover)} y1="0" y2={HEIGHT - PAD} stroke="var(--field)" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
                             )}
@@ -113,7 +123,7 @@ export default function MetricChart({ title, buckets, value, peak, end, tall }: 
                                 }}
                             >
                                 <p className="font-semibold">
-                                    {dateTime(new Date(start).toISOString())} – {clock(start + BUCKET_MS)}
+                                    {dateTime(new Date(start).toISOString())} – {clock(start + bucketMs)}
                                 </p>
                                 {hoverValue === null ? (
                                     <p className="text-ink-2">Sin datos</p>
@@ -135,7 +145,7 @@ export default function MetricChart({ title, buckets, value, peak, end, tall }: 
                         )}
                     </div>
                     <div className="flex justify-between text-xs text-ink-2">
-                        <span>Hace 24 h</span>
+                        <span>Hace {long}</span>
                         <span>Ahora</span>
                     </div>
                 </>

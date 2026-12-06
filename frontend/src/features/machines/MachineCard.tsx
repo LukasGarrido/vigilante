@@ -1,11 +1,8 @@
-import { useState } from 'react';
-import Connection from './Connection';
-import MachineDetail from './MachineDetail';
+import type { Overview } from './api';
 import Meter from './Meter';
 import { percent } from './format';
-import type { Overview } from './api';
 
-type Props = { overview: Overview; at: number; now: number; onKey: (key: string) => void; onChange: () => Promise<unknown> };
+type Props = { overview: Overview; onOpen: () => void };
 
 function Mini({ label, value }: { label: string; value: number }) {
     return (
@@ -19,14 +16,13 @@ function Mini({ label, value }: { label: string; value: number }) {
     );
 }
 
-// Un servidor en la lista: lo esencial a la vista y el detalle al abrirlo.
-export default function MachineCard({ overview, at, now, onKey, onChange }: Props) {
-    const [open, setOpen] = useState(false);
+// Un servidor en la lista: lo esencial a la vista. Al pulsarlo se abre su dashboard.
+export default function MachineCard({ overview, onOpen }: Props) {
     const { machine, online, latest } = overview;
 
     return (
-        <li className={`flex flex-col gap-3 rounded-lg border p-4 shadow-card ${online || !latest ? 'border-hair bg-surface' : 'border-down bg-down-plane'}`}>
-            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex flex-wrap items-center gap-3 text-left">
+        <li className={`rounded-lg border shadow-card ${online || !latest ? 'border-hair bg-surface' : 'border-down bg-down-plane'}`}>
+            <button type="button" onClick={onOpen} aria-label={`Abrir el dashboard de ${machine.name}`} className="flex w-full flex-wrap items-center gap-3 p-4 text-left">
                 <span className={`rounded border px-2 text-xs leading-5 font-semibold ${online ? 'border-up bg-up-plane' : latest ? 'border-down bg-surface' : 'border-field bg-sunk'}`}>
                     {online ? 'En línea' : latest ? 'Sin conexión' : 'Sin datos'}
                 </span>
@@ -42,16 +38,9 @@ export default function MachineCard({ overview, at, now, onKey, onChange }: Prop
                     </span>
                 )}
                 <span aria-hidden="true" className="w-3">
-                    {open ? '▾' : '▸'}
+                    ›
                 </span>
             </button>
-
-            {open && (
-                <div className="flex flex-col gap-3 rounded-lg border border-hair bg-surface p-3">
-                    <MachineDetail overview={overview} at={at} now={now} nested />
-                    <Connection machine={machine} onKey={onKey} onChange={onChange} />
-                </div>
-            )}
         </li>
     );
 }

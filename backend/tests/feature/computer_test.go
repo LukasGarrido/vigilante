@@ -198,3 +198,31 @@ type serverAnswer struct {
 		ID int64 `json:"id"`
 	} `json:"machine"`
 }
+
+func TestMachineDashboardAnswersEveryRangeAndOnlyToItsOwner(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.User)
+	other := client.Create(factories.User)
+	created := client.ActingAs(&owner).PostJSON("/api/servers", map[string]any{"name": "Web 1"}).AssertCreated().JSON[serverAnswer]()
+	client.WithToken(created.Key).PostJSON("/api/agent/metrics", report).AssertNoContent()
+	path := "/api/machines/" + strconv.FormatInt(created.Machine.ID, 10)
+
+	client.GetJSON(path).AssertUnauthorized()
+	client.ActingAs(&other).GetJSON(path).AssertNotFound()
+	client.ActingAs(&owner).GetJSON("/api/machines/999999").AssertNotFound()
+	client.ActingAs(&owner).GetJSON(path + "?range=1y").AssertUnprocessable()
+
+	for _, c := range []struct {
+		name    string
+		buckets int
+		seconds int
+	}{{"1h", 60, 60}, {"6h", 72, 300}, {"24h", 288, 300}, {"7d", 168, 3600}} {
+		client.ActingAs(&owner).GetJSON(path+"?range="+c.name).AssertOK().
+			AssertJSONPath("range", c.name).
+			AssertJSONPath("bucket_seconds", c.seconds).
+			AssertJSONCount("buckets", c.buckets).
+			AssertJSONPath("latest.cpu_percent", 42.5).
+			AssertJSONPath("buckets."+strconv.Itoa(c.buckets-1)+".samples", 1)
+	}
+	client.ActingAs(&owner).GetJSON(path).AssertOK().AssertJSONPath("range", "24h")
+}

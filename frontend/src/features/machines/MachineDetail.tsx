@@ -1,11 +1,12 @@
-import { since } from '../sites/format';
+import type { ReactNode } from 'react';
+import { since, span } from '../sites/format';
 import type { Overview } from './api';
 import { bytes, percent, uptime } from './format';
 import Meter from './Meter';
 import MetricChart from './MetricChart';
 
 // `nested` es para cuando la tarjeta que lo contiene ya muestra el estado y los datos de la máquina.
-type Props = { overview: Overview; at: number; now: number; nested?: boolean };
+type Props = { overview: Overview; at: number; now: number; nested?: boolean; extra?: ReactNode };
 
 const tones = { up: 'bg-up', down: 'bg-down', info: 'bg-info' };
 const planes = { up: 'bg-up-plane', down: 'bg-down-plane', info: 'bg-info-plane' };
@@ -28,8 +29,9 @@ function Figure({ label, value, hint, meter }: { label: string; value: string; h
 }
 
 // Lo que se ve de una máquina: estado, cifras de ahora y lo que pasó en las últimas 24 horas.
-export default function MachineDetail({ overview, at, now, nested }: Props) {
+export default function MachineDetail({ overview, at, now, nested, extra }: Props) {
     const { machine, online, latest, buckets } = overview;
+    const chart = { end: at, bucketMs: overview.bucket_seconds * 1000, range: overview.range, limit: 90 };
     const memory = latest ? percent(latest.memory_used, latest.memory_total) : 0;
     const disk = latest ? percent(latest.disk_used, latest.disk_total) : 0;
     const facts = [machine.hostname, machine.platform, machine.cores && `${machine.cores} núcleos`].filter(Boolean).join(' · ');
@@ -62,12 +64,13 @@ export default function MachineDetail({ overview, at, now, nested }: Props) {
                         <Figure label="Disco" value={`${disk} %`} meter={disk} hint={`${bytes(latest.disk_used)} de ${bytes(latest.disk_total)}`} />
                         <Figure label="Encendido" value={uptime(latest.uptime_seconds)} hint="Desde el último arranque" />
                     </dl>
-                    <MetricChart title="CPU" buckets={buckets} value={(b) => b.cpu_avg} peak={(b) => b.cpu_max} end={at} tall />
+                    {extra}
+                    <MetricChart title="CPU" buckets={buckets} value={(b) => b.cpu_avg} peak={(b) => b.cpu_max} {...chart} tall />
                     <div className="grid gap-4 md:grid-cols-2">
-                        <MetricChart title="Memoria" buckets={buckets} value={(b) => b.memory_percent} end={at} />
-                        <MetricChart title="Disco" buckets={buckets} value={(b) => b.disk_percent} end={at} />
+                        <MetricChart title="Memoria" buckets={buckets} value={(b) => b.memory_percent} {...chart} />
+                        <MetricChart title="Disco" buckets={buckets} value={(b) => b.disk_percent} {...chart} />
                     </div>
-                    <p className="text-xs text-ink-2">Cada punto promedia 5 minutos de reportes.</p>
+                    <p className="text-xs text-ink-2">Cada punto promedia {span(overview.bucket_seconds * 1000)} de reportes. La línea roja es el límite del 90 %.</p>
                 </>
             )}
         </div>

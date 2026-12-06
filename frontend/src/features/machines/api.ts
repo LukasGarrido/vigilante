@@ -33,9 +33,26 @@ export type Bucket = {
     disk_percent: number | null;
 };
 
-export type Overview = { machine: Machine; online: boolean; latest: Metric | null; buckets: Bucket[] };
+export type RangeName = '1h' | '6h' | '24h' | '7d';
 
-export const BUCKET_MS = 5 * 60 * 1000;
+export const ranges: { name: RangeName; label: string; long: string; recent: string }[] = [
+    { name: '1h', label: '1 h', long: '1 hora', recent: 'Última hora' },
+    { name: '6h', label: '6 h', long: '6 horas', recent: 'Últimas 6 horas' },
+    { name: '24h', label: '24 h', long: '24 horas', recent: 'Últimas 24 horas' },
+    { name: '7d', label: '7 d', long: '7 días', recent: 'Últimos 7 días' },
+];
+
+export type Overview = {
+    machine: Machine;
+    online: boolean;
+    latest: Metric | null;
+    range: RangeName;
+    // Lo que dura cada tramo de `buckets`.
+    bucket_seconds: number;
+    buckets: Bucket[];
+};
+
+export const showMachine = (id: number, range: RangeName) => api<Overview>('GET', `/api/machines/${id}?range=${range}`);
 
 // El equipo va primero y luego los servidores.
 export const listMachines = () => api<Overview[]>('GET', '/api/machines');
