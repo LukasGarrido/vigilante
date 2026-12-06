@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import Button from '../components/Button';
-import Shell from '../components/Shell';
-import { logout, type User } from '../features/auth/api';
+import type { User } from '../features/auth/api';
 import { orders, sortSites, type Order } from '../features/sites/order';
 import SiteCard from '../features/sites/SiteCard';
 import SiteForm from '../features/sites/SiteForm';
@@ -19,7 +18,7 @@ export default function DashboardPage({ user, reverbKey, onLogout }: Props) {
     const sorted = sites && sortSites(sites, histories, order);
 
     return (
-        <Shell name={user.name} onLogout={() => void logout().finally(onLogout)}>
+        <>
             <header className="flex flex-wrap items-end gap-3 border-b-2 border-ink pb-3">
                 <h1 className="title-enter flex-1 font-display text-3xl leading-none font-bold md:text-4xl">Tus sitios</h1>
                 <span className={`rounded border px-2 text-xs leading-5 font-semibold ${connected ? 'border-up bg-up-plane' : 'border-field bg-sunk'}`}>
@@ -80,6 +79,6 @@ export default function DashboardPage({ user, reverbKey, onLogout }: Props) {
                     </ul>
                 </>
             )}
-        </Shell>
+        </>
     );
 }

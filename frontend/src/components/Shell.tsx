@@ -1,13 +1,20 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { sections, type SectionPath } from './sections';
 import './shell.css';
 import ThemeButton from './ThemeButton';
 
-type Props = { name: string; onLogout: () => void; children: ReactNode };
+type Props = {
+    name: string;
+    section: SectionPath;
+    onNavigate: (path: SectionPath) => void;
+    onLogout: () => void;
+    children: ReactNode;
+};
 
 const bandButton = 'rounded-lg bg-band-ink/10 font-semibold hover:bg-band-ink/20';
 
 // La barra va a la derecha y se puede ocultar; en pantallas angostas pasa arriba, con un botón "Menú".
-export default function Shell({ name, onLogout, children }: Props) {
+export default function Shell({ name, section, onNavigate, onLogout, children }: Props) {
     const [hidden, setHidden] = useState(() => localStorage.getItem('sidebar') === 'hidden');
     const [menu, setMenu] = useState(false);
 
@@ -21,6 +28,14 @@ export default function Shell({ name, onLogout, children }: Props) {
 
         return () => document.removeEventListener('keydown', close);
     }, []);
+
+    function follow(event: MouseEvent, path: SectionPath) {
+        // Con Ctrl o el botón central, el enlace se abre como cualquier otro.
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        setMenu(false);
+        onNavigate(path);
+    }
 
     return (
         <div className="shell" data-hidden={hidden || undefined}>
@@ -40,12 +55,20 @@ export default function Shell({ name, onLogout, children }: Props) {
                 <div className="sidebar-panel">
                     <nav aria-label="Secciones" className="flex flex-col gap-1">
                         <span className="px-3 text-xs font-semibold text-band-muted">Monitoreo</span>
-                        <a href="/" aria-current="page" className="nav-link">
-                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M2 10h3l3-6 4 12 3-6h3" />
-                            </svg>
-                            Sitios
-                        </a>
+                        {sections.map(({ path, label, icon }) => (
+                            <a
+                                key={path}
+                                href={path}
+                                aria-current={section === path ? 'page' : undefined}
+                                className="nav-link"
+                                onClick={(event) => follow(event, path)}
+                            >
+                                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d={icon} />
+                                </svg>
+                                {label}
+                            </a>
+                        ))}
                     </nav>
                     <div className="mt-auto flex flex-col gap-2 rounded-lg bg-iris-950/28 p-3">
                         <div className="flex items-center gap-3">

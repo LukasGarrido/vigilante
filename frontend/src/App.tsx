@@ -1,7 +1,12 @@
 import Progress from './components/Progress';
+import { useSection } from './components/sections';
+import Shell from './components/Shell';
+import { logout, type User } from './features/auth/api';
 import { useSession } from './features/auth/useSession';
 import DashboardPage from './pages/DashboardPage';
+import ComputerPage from './pages/ComputerPage';
 import LoginPage from './pages/LoginPage';
+import ServersPage from './pages/ServersPage';
 
 export default function App() {
     return (
@@ -20,5 +25,20 @@ function Screen() {
     if (!session.user) return <LoginPage registration={session.registration} onLogin={changed} />;
 
     // La clave evita que un usuario vea, ni por un momento, la lista del anterior.
-    return <DashboardPage key={session.user.id} user={session.user} reverbKey={session.reverb_key} onLogout={changed} />;
+    return <Panel key={session.user.id} user={session.user} reverbKey={session.reverb_key} onLogout={changed} />;
+}
+
+type PanelProps = { user: User; reverbKey: string; onLogout: () => void };
+
+// Lo que ve quien ha entrado: la barra lateral y la sección elegida.
+function Panel({ user, reverbKey, onLogout }: PanelProps) {
+    const [section, go] = useSection();
+
+    return (
+        <Shell name={user.name} section={section} onNavigate={go} onLogout={() => void logout().finally(onLogout)}>
+            {section === '/' && <DashboardPage user={user} reverbKey={reverbKey} onLogout={onLogout} />}
+            {section === '/computer' && <ComputerPage />}
+            {section === '/servers' && <ServersPage />}
+        </Shell>
+    );
 }
