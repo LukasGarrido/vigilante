@@ -6,7 +6,7 @@ Es un proyecto para experimentar con **Laravel Go** (beta).
 
 ## Estado
 
-Los pasos 1 a 7 del plan están implementados. El sistema funciona completo en el entorno de desarrollo.
+Los pasos 1 a 8 del plan están implementados. El sistema funciona completo en el entorno de desarrollo.
 
 ### Lo que hace hoy
 
@@ -14,6 +14,7 @@ Los pasos 1 a 7 del plan están implementados. El sistema funciona completo en e
 - Revisa los sitios cada minuto, 10 a la vez.
 - Actualiza el panel en vivo, sin recargar.
 - Muestra las últimas 24 horas de cada sitio, sus tiempos de respuesta y sus caídas recientes.
+- Calcula la disponibilidad de 24 horas y 7 días, el tiempo caído y el p95, y avisa cuando el periodo se vigiló solo en parte.
 - Si un sitio sigue caído 2 minutos, envía un correo, y otro cuando se recupera.
 - Bloquea las direcciones internas, para que nadie use la app para sondear la red donde corre.
 

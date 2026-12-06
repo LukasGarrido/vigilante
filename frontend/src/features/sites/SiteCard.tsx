@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import Button from '../../components/Button';
+import ConfirmDialog from '../../components/ConfirmDialog';
 import type { Site, SiteData, SiteHistory } from './api';
 import { since } from './format';
+import { averageResponse } from './metrics';
 import OutageTable from './OutageTable';
+import { Availability, Details } from './Reliability';
 import ResponseChart from './ResponseChart';
 import SiteForm from './SiteForm';
 import UptimeBar from './UptimeBar';
@@ -52,12 +55,18 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
                 </span>
             </button>
 
-            {history && <UptimeBar buckets={history.buckets} now={now} />}
+            {history && (
+                <>
+                    <UptimeBar buckets={history.buckets} now={now} />
+                    <Availability metrics={history.metrics} response={averageResponse(history.buckets)} now={now} />
+                </>
+            )}
 
             {open && (
                 <div className="flex flex-col gap-4 rounded-lg border border-hair bg-surface p-3">
                     {history && (
                         <>
+                            <Details metrics={history.metrics} />
                             <ResponseChart buckets={history.buckets} />
                             <OutageTable outages={history.outages} now={now} />
                         </>
@@ -74,28 +83,24 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
                         />
                     ) : (
                         <div className="flex flex-wrap justify-end gap-2">
-                            {mode === 'delete' ? (
-                                <>
-                                    <Button variant="danger" onClick={() => void onDelete()}>
-                                        Confirmar borrado
-                                    </Button>
-                                    <Button variant="secondary" onClick={() => setMode('view')}>
-                                        Cancelar
-                                    </Button>
-                                </>
-                            ) : (
-                                <>
-                                    <Button variant="secondary" onClick={() => setMode('edit')}>
-                                        Editar
-                                    </Button>
-                                    <Button variant="danger" onClick={() => setMode('delete')}>
-                                        Borrar
-                                    </Button>
-                                </>
-                            )}
+                            <Button variant="secondary" onClick={() => setMode('edit')}>
+                                Editar
+                            </Button>
+                            <Button variant="danger" onClick={() => setMode('delete')}>
+                                Borrar
+                            </Button>
                         </div>
                     )}
                 </div>
+            )}
+
+            {mode === 'delete' && (
+                <ConfirmDialog title="¿Borrar este sitio?" confirmLabel="Borrar sitio" onConfirm={onDelete} onClose={() => setMode('view')}>
+                    <p>
+                        Se borrará <strong className="text-ink">{site.name}</strong> ({site.url}) con sus revisiones y caídas. No se puede
+                        deshacer.
+                    </p>
+                </ConfirmDialog>
             )}
         </li>
     );

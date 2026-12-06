@@ -21,6 +21,7 @@ El contenedor `target` está en la red interna. Se permite con una lista explíc
 - El permiso del canal se comprueba solo al suscribirse. Al entrar o salir, el frontend avisa a las demás pestañas para que cierren su conexión. No alcanza a otros navegadores o dispositivos.
 - Registro cerrado por defecto (`ALLOW_REGISTRATION`; compose lo abre en desarrollo) y máximo de sitios por usuario (`MAX_SITES_PER_USER`, 20).
 - Solo los intentos fallidos de login cuentan para el límite de 5 por minuto.
+- En el registro cuentan todos los intentos, también los correctos: 5 por minuto y por IP. El error de correo repetido sigue revelando qué correos tienen cuenta; el límite solo frena la búsqueda masiva.
 - Un sitio ajeno responde 404, para no revelar que existe.
 - Registrar una dirección interna no se rechaza: se bloquea al conectar y el sitio aparece caído.
 
@@ -29,9 +30,25 @@ El contenedor `target` está en la red interna. Se permite con una lista explíc
 - Un solo origen: el frontend reenvía al backend, así que no se abre CORS.
 - Las rutas con sesión van en `routes/web.go`, que aplica CSRF. `routes/api.go` no guarda sesión ni comprueba CSRF: nada que dependa del usuario va ahí.
 - La autorización se decide en el backend. Ocultar algo en React no protege nada.
+- Las respuestas correctas a `GET` bajo `/api` en `routes/web.go` llevan `Cache-Control: private, no-store`, para que ni el navegador ni un proxy guarden datos del usuario.
 - En producción el backend solo responde al host de `APP_URL` y sus subdominios.
-- Antes de publicar, declarar nginx como proxy de confianza, para que el backend vea la IP real y sepa si la petición llegó por HTTPS.
+- Antes de publicar, declarar nginx como proxy de confianza, para que el backend vea la IP real y sepa si la petición llegó por HTTPS. Mientras no se haga, todos comparten la IP de nginx: el límite de registro es uno para todos los visitantes.
 - En desarrollo los puertos solo se publican en `127.0.0.1`. PostgreSQL no tiene contraseña ni puerto publicado.
+
+## Cabeceras de la página
+
+`frontend/nginx.conf` las añade a la página y sus archivos. Lo que viene del backend trae las del framework. El servidor de desarrollo de Vite no las envía: se comprueban con la imagen de producción.
+
+| Cabecera | Valor y motivo |
+| --- | --- |
+| `Content-Security-Policy` | `default-src 'self'`: solo recursos y conexiones (también el WebSocket) del mismo origen. Sin `object`, y `frame-ancestors 'none'` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `same-origin` |
+| `X-Frame-Options` | `DENY`, para navegadores sin `frame-ancestors` |
+
+- No se admiten scripts ni estilos en línea. Por eso el que aplica el tema está en `frontend/public/theme.js`. Los estilos que React o el código cambian desde JavaScript sí funcionan.
+- Un recurso de otro origen (fuentes, analítica, imágenes) o `data:` exige ampliar la política.
+- Falta `Strict-Transport-Security`: corresponde añadirla cuando se publique con HTTPS.
 
 ## Secretos
 

@@ -92,6 +92,7 @@ func TestChangingTheURLStartsOver(t *testing.T) {
 	}
 	client.AssertDatabaseHas("sites", db.Values{"id": site.ID, "status": "unknown"})
 	client.AssertDatabaseMissing("incidents", db.Values{"resolved_at": nil})
+	client.AssertDatabaseCount("checks", 0)
 	// A second outage must not collide with the old incident.
 	if _, err := monitor.Record(ctx, site.ID, down); err != nil {
 		t.Fatal(err)

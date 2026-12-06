@@ -4,11 +4,8 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>vigilante</title>
-        <!-- Antes de pintar, para que la página no parpadee con el otro tema. -->
-        <script>
-            const theme = localStorage.getItem('theme');
-            if (theme) document.documentElement.dataset.theme = theme;
-        </script>
+        <!-- Antes de pintar, para que la página no parpadee con el otro tema. Va aparte porque la CSP no admite scripts en línea. -->
+        <script src="/theme.js"></script>
     </head>
     <body>
         <div id="root"></div>

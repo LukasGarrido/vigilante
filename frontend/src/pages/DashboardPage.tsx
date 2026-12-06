@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Button from '../components/Button';
 import Shell from '../components/Shell';
 import { logout, type User } from '../features/auth/api';
+import { orders, sortSites, type Order } from '../features/sites/order';
 import SiteCard from '../features/sites/SiteCard';
 import SiteForm from '../features/sites/SiteForm';
 import Summary from '../features/sites/Summary';
@@ -13,9 +14,9 @@ type Props = { user: User; reverbKey: string; onLogout: () => void };
 export default function DashboardPage({ user, reverbKey, onLogout }: Props) {
     const { sites, histories, error, connected, create, update, remove } = useSites(reverbKey, user.id, onLogout);
     const [adding, setAdding] = useState(false);
+    const [order, setOrder] = useState<Order>('status');
     const now = useNow();
-    // Los caídos primero; el resto, en el orden en que se añadieron.
-    const sorted = sites && [...sites].sort((a, b) => Number(b.status === 'down') - Number(a.status === 'down'));
+    const sorted = sites && sortSites(sites, histories, order);
 
     return (
         <Shell name={user.name} onLogout={() => void logout().finally(onLogout)}>
@@ -49,6 +50,22 @@ export default function DashboardPage({ user, reverbKey, onLogout }: Props) {
             {sorted && sorted.length > 0 && (
                 <>
                     <Summary sites={sorted} histories={histories} now={now} />
+                    {sorted.length > 1 && (
+                        <div role="group" aria-label="Ordenar sitios" className="flex flex-wrap items-center justify-end gap-1 text-xs">
+                            <span className="mr-1 text-ink-2">Ordenar:</span>
+                            {orders.map(([value, label]) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    aria-pressed={order === value}
+                                    onClick={() => setOrder(value)}
+                                    className="rounded border border-transparent px-2 py-1 text-ink-2 hover:bg-sunk aria-pressed:border-hair aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-ink"
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     <ul className="flex flex-col gap-3">
                         {sorted.map((site) => (
                             <SiteCard

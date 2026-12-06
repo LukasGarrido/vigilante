@@ -2,11 +2,13 @@
 package registrations
 
 import (
+	"errors"
 	"net/http"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
+	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -32,6 +34,16 @@ func (f *SignUp) Rules() validation.Rules {
 func Store(r *web.Request) *web.Response {
 	if !services.From(r).Accounts.AllowRegistration {
 		return web.Abort(http.StatusForbidden)
+	}
+
+	// Every attempt counts, before validating: the unique rule tells which emails exist.
+	// Keyed by IP and not by user, because each new account logs in.
+	if _, err := rate.Attempt(r, "register:"+r.IP(), rate.PerMinute(5)); err != nil {
+		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
+			return web.Fail(tooMany.On("email", "Demasiados intentos. Espera un minuto."))
+		}
+
+		return web.Fail(err)
 	}
 
 	form, err := r.Validate[SignUp]()
