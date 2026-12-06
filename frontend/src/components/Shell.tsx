@@ -1,38 +1,79 @@
-import type { ReactNode } from 'react';
-import { toggleTheme } from './theme';
+import { useEffect, useState, type ReactNode } from 'react';
+import './shell.css';
+import ThemeButton from './ThemeButton';
 
 type Props = { name: string; onLogout: () => void; children: ReactNode };
 
-const accountButton = 'min-h-9 rounded-lg bg-band-ink/10 px-3 font-semibold hover:bg-band-ink/20';
+const bandButton = 'rounded-lg bg-band-ink/10 font-semibold hover:bg-band-ink/20';
 
-// La barra va a la derecha; en pantallas angostas pasa arriba.
+// La barra va a la derecha y se puede ocultar; en pantallas angostas pasa arriba, con un botón "Menú".
 export default function Shell({ name, onLogout, children }: Props) {
+    const [hidden, setHidden] = useState(() => localStorage.getItem('sidebar') === 'hidden');
+    const [menu, setMenu] = useState(false);
+
+    useEffect(() => localStorage.setItem('sidebar', hidden ? 'hidden' : 'shown'), [hidden]);
+
+    useEffect(() => {
+        const close = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setMenu(false);
+        };
+        document.addEventListener('keydown', close);
+
+        return () => document.removeEventListener('keydown', close);
+    }, []);
+
     return (
-        <div className="min-h-screen md:grid md:grid-cols-[minmax(0,1fr)_15rem]">
-            <aside className="flex flex-wrap items-center gap-4 bg-band p-4 text-band-ink md:sticky md:top-0 md:order-last md:h-dvh md:flex-col md:items-stretch md:overflow-y-auto">
-                <p className="px-2 font-display text-xl font-bold text-white">vigilante</p>
-                <nav aria-label="Secciones" className="flex flex-col gap-1">
-                    <span className="hidden px-3 text-xs font-semibold text-band-muted md:block">Monitoreo</span>
-                    <a href="/" aria-current="page" className="rounded-lg border-l-3 border-field bg-band-ink/15 px-3 py-2 font-bold text-white">
-                        Sitios
-                    </a>
-                </nav>
-                <div className="ml-auto flex flex-wrap items-center gap-2 rounded-lg bg-black/25 p-2 md:mt-auto md:ml-0 md:flex-col md:items-stretch md:p-3">
-                    <div className="flex items-center gap-3 pr-1">
-                        <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-field font-bold text-[#211c3c]">
-                            {name.slice(0, 2).toUpperCase()}
-                        </span>
-                        <span className="truncate font-semibold text-white">{name}</span>
-                    </div>
-                    <button type="button" className={accountButton} onClick={toggleTheme}>
-                        Cambiar tema
+        <div className="shell" data-hidden={hidden || undefined}>
+            <a href="#content" className="skip-link">
+                Saltar al contenido
+            </a>
+            <aside className="sidebar bg-band text-band-ink" data-open={menu || undefined}>
+                <div className="flex items-center gap-3">
+                    <p className="flex-1 px-2 font-display text-xl font-bold text-white">vigilante</p>
+                    <button type="button" className={`sidebar-hide size-8 ${bandButton}`} aria-label="Ocultar barra lateral" onClick={() => setHidden(true)}>
+                        ›
                     </button>
-                    <button type="button" className={accountButton} onClick={onLogout}>
-                        Cerrar sesión
+                    <button type="button" className={`sidebar-menu min-h-11 px-4 ${bandButton}`} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+                        Menú
                     </button>
                 </div>
+                <div className="sidebar-panel">
+                    <nav aria-label="Secciones" className="flex flex-col gap-1">
+                        <span className="px-3 text-xs font-semibold text-band-muted">Monitoreo</span>
+                        <a href="/" aria-current="page" className="nav-link">
+                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M2 10h3l3-6 4 12 3-6h3" />
+                            </svg>
+                            Sitios
+                        </a>
+                    </nav>
+                    <div className="mt-auto flex flex-col gap-2 rounded-lg bg-iris-950/28 p-3">
+                        <div className="flex items-center gap-3">
+                            <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-field font-bold text-iris-950">
+                                {name.slice(0, 2).toUpperCase()}
+                            </span>
+                            <span className="truncate font-semibold text-white">{name}</span>
+                        </div>
+                        <div className="flex gap-2">
+                            <ThemeButton className={bandButton} />
+                            <button type="button" className={`min-h-9 flex-1 px-3 ${bandButton}`} onClick={onLogout}>
+                                Cerrar sesión
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </aside>
-            <main className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:p-8">{children}</main>
+            <main id="content" tabIndex={-1} className="screen-enter mx-auto flex w-full max-w-4xl flex-col gap-4 p-4 md:p-8">
+                {children}
+            </main>
+            <button
+                type="button"
+                className="sidebar-show rounded-lg bg-button text-lg text-white shadow-card hover:bg-button-hover"
+                aria-label="Mostrar barra lateral"
+                onClick={() => setHidden(false)}
+            >
+                ‹
+            </button>
         </div>
     );
 }

@@ -1,5 +1,7 @@
 // Único punto de salida hacia el backend.
 
+import { track } from './components/busy';
+
 export class ApiError extends Error {
     constructor(
         public status: number,
@@ -31,11 +33,13 @@ const messages: Record<number, string> = {
 export async function api<T = void>(method: string, path: string, body?: unknown): Promise<T> {
     let response: Response;
     try {
-        response = await fetch(path, {
+        const request = fetch(path, {
             method,
             headers: { ...csrfHeaders(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
             body: body ? JSON.stringify(body) : undefined,
         });
+        // Solo lo que pide la persona: las lecturas que se repiten solas no avisan.
+        response = await (method === 'GET' ? request : track(request));
     } catch {
         throw new ApiError(0, 'Sin conexión con el servidor.');
     }

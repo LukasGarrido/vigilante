@@ -9,7 +9,7 @@ export default function Field({ label, errors, ...input }: Props) {
             <input
                 {...input}
                 aria-invalid={Boolean(errors)}
-                className="min-h-9 rounded-lg border border-field bg-surface px-2 text-sm font-normal text-ink aria-invalid:border-down"
+                className="min-h-9 rounded-lg border border-field bg-surface px-2 text-sm font-normal text-ink hover:border-ink-2 focus-visible:-outline-offset-1 aria-invalid:border-down"
             />
             {errors?.map((error) => (
                 <span key={error} className="text-neg">

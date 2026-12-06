@@ -19,7 +19,7 @@ export default function OutageTable({ outages, now }: { outages: Outage[]; now: 
                         </thead>
                         <tbody>
                             {outages.map((outage) => (
-                                <tr key={outage.id} className="border-b border-hair last:border-0">
+                                <tr key={outage.id} className="border-b border-hair transition-colors last:border-0 hover:bg-sunk/55">
                                     <td className="p-2">{dateTime(outage.started_at)}</td>
                                     <td className="p-2">{reason(outage.reason)}</td>
                                     <td className="p-2">
