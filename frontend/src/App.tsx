@@ -7,6 +7,7 @@ import DashboardPage from './pages/DashboardPage';
 import ComputerPage from './pages/ComputerPage';
 import LoginPage from './pages/LoginPage';
 import ServersPage from './pages/ServersPage';
+import SystemsPage from './pages/SystemsPage';
 
 export default function App() {
     return (
@@ -39,6 +40,7 @@ function Panel({ user, reverbKey, onLogout }: PanelProps) {
             {section === '/' && <DashboardPage user={user} reverbKey={reverbKey} onLogout={onLogout} />}
             {section === '/computer' && <ComputerPage onLogout={onLogout} />}
             {section === '/servers' && <ServersPage onLogout={onLogout} />}
+            {section === '/systems' && <SystemsPage />}
         </Shell>
     );
 }

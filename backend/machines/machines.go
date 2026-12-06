@@ -46,6 +46,16 @@ func All(ctx context.Context, userID int64) ([]models.Machine, error) {
 	return all, err
 }
 
+// Owned returns one of the user's machines, of either kind, or nil when it is not theirs or does not exist.
+func Owned(ctx context.Context, userID, id int64) (*models.Machine, error) {
+	found, err := model.Query[models.Machine]().WhereEq("id", id).WhereEq("user_id", userID).Limit(1).Get(ctx)
+	if err != nil || len(found) == 0 {
+		return nil, err
+	}
+
+	return &found[0], nil
+}
+
 // Server returns one of the user's servers, or nil when it is not theirs or does not exist.
 func Server(ctx context.Context, userID, id int64) (*models.Machine, error) {
 	found, err := model.Query[models.Machine]().
