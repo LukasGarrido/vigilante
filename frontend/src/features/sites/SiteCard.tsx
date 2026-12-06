@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Button from '../../components/Button';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import MachineCompare from '../machines/MachineCompare';
 import type { Site, SiteData, SiteHistory } from './api';
 import { since } from './format';
 import { averageResponse } from './metrics';
@@ -72,6 +73,7 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
                         <>
                             <Details metrics={history.metrics} />
                             <ResponseChart buckets={history.buckets} now={now} />
+                            <MachineCompare now={now} />
                             <OutageTable outages={history.outages} now={now} />
                         </>
                     )}
