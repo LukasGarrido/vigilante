@@ -57,7 +57,7 @@ Solo se hablan por HTTP y WebSockets. No comparten código ni dependencias.
 | `POST /api/users` | Registro, si `ALLOW_REGISTRATION=true` | No |
 | `GET`, `POST /api/sites` | Listar y crear | Sí |
 | `PUT`, `DELETE /api/sites/{id}` | Editar y borrar | Sí |
-| `GET /api/history` | Últimas 24 horas y caídas recientes de cada sitio del usuario | Sí |
+| `GET /api/history` | Últimas 24 horas, caídas recientes y métricas de cada sitio del usuario | Sí |
 
 Los errores de validación responden 422 con `errors` por campo. Para escribir, el frontend devuelve la cookie `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN`.
 
@@ -107,6 +107,7 @@ compose.yaml
 | `client.go` | Arma el cliente protegido según la configuración |
 | `prune.go` | Borra las revisiones antiguas |
 | `history.go` | Resume las últimas 24 horas y las caídas recientes |
+| `metrics.go` | Disponibilidad, cobertura, caídas de 7 días y p95 |
 
 ## Flujo de una revisión
 
@@ -130,6 +131,17 @@ compose.yaml
 ## Panel
 
 - **Historial.** `GET /api/history` devuelve, por sitio, 48 tramos de media hora y las 5 últimas caídas. La base de datos suma las revisiones. El frontend lo vuelve a pedir tras las revisiones que llegan en vivo.
+- **Métricas.** Van en la misma respuesta, en `metrics`:
+
+  | Dato | Cómo se calcula |
+  |---|---|
+  | Disponibilidad (24 h y 7 d) | Revisiones con código 2xx o 3xx sobre las hechas |
+  | Cobertura | Revisiones hechas sobre una por minuto en todo el periodo. Por debajo del 95 %, el panel dice que es parcial |
+  | Caídas y tiempo caído (7 d) | Incidentes no descartados, incluidos los breves; solo cuenta lo que cae dentro de los 7 días |
+  | p95 (24 h) | Tiempo que no superó el 95 % de las respuestas |
+  | Sin caídas desde | Fin de la última caída o, si no hubo, alta del sitio. Vacío si está caído o sin revisar |
+
+  Límites: un incidente abierto sigue sumando tiempo caído aunque no se haya revisado (contenedores apagados), y al cambiar la URL las revisiones de la anterior siguen contando hasta que se borran a los 7 días.
 - **Estilo.** Los colores son variables CSS en `frontend/src/index.css`, con tema claro y oscuro. Manda lo elegido con el botón de tema (se guarda en el navegador) y, si no, el sistema.
 - **Efectos.** El tema nuevo se abre en círculo desde su botón (icono de sol o luna, también en la pantalla de entrada); la barra lateral se oculta con una transición y en pantallas angostas queda tras el botón "Menú"; los botones y campos cambian con suavidad. Con "reducir movimiento" activado no hay animaciones.
 - **Esperas.** En las acciones de la persona (guardar, borrar, entrar) aparece una barra fina a los 150 ms, el contenido se atenúa a los 500 ms y a los 3 s sale un aviso. Las lecturas automáticas no avisan.

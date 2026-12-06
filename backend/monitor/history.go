@@ -42,6 +42,7 @@ type SiteHistory struct {
 	Buckets []Bucket `json:"buckets"`
 	// Outages holds the latest ones, newest first. The first may still be open.
 	Outages []Outage `json:"outages"`
+	Metrics Metrics  `json:"metrics"`
 }
 
 // History reports on the given sites. The caller picks sites the user owns.
@@ -108,6 +109,10 @@ func History(ctx context.Context, sites []models.Site, now time.Time) ([]SiteHis
 				Alerted:    incident.DownAlertedAt != nil,
 			})
 		}
+	}
+
+	if err := addMetrics(ctx, histories, index, sites, now); err != nil {
+		return nil, err
 	}
 
 	return histories, nil

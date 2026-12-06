@@ -1,5 +1,6 @@
 import type { Site, SiteHistory } from './api';
 import { span } from './format';
+import { availability, isPartial, total as sum } from './metrics';
 
 type Props = { sites: Site[]; histories: Record<number, SiteHistory>; now: number };
 
@@ -16,8 +17,12 @@ export default function Summary({ sites, histories, now }: Props) {
         total += (bucket.avg_response_ms ?? 0) * bucket.responses;
     }
 
+    const metrics = sites.flatMap((site) => histories[site.id]?.metrics ?? []);
+    const day = sum(metrics.map((item) => item.day));
+    const week = sum(metrics.map((item) => item.week));
+
     return (
-        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Figure tone="up" label="En línea" value={up} hint={`de ${sites.length} ${sites.length === 1 ? 'sitio' : 'sitios'}`} />
             <Figure
                 tone={down.length ? 'down' : 'up'}
@@ -26,6 +31,12 @@ export default function Summary({ sites, histories, now }: Props) {
                 hint={!down.length ? 'Ninguno ahora' : starts.length ? `Desde hace ${span(now - oldest)}` : 'Ahora'}
             />
             <Figure tone="info" label="Respuesta" value={responses ? `${Math.round(total / responses)} ms` : '—'} hint="Media de 24 horas" />
+            <Figure
+                tone="info"
+                label="Disponibilidad"
+                value={availability(day)}
+                hint={`24 h · 7 d: ${availability(week)}${day.checks && (isPartial(day) || isPartial(week)) ? ' · datos parciales' : ''}`}
+            />
         </dl>
     );
 }

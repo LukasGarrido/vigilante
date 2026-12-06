@@ -3,6 +3,7 @@ import Button from '../../components/Button';
 import type { Site, SiteData, SiteHistory } from './api';
 import { since } from './format';
 import OutageTable from './OutageTable';
+import { Availability, Details } from './Reliability';
 import ResponseChart from './ResponseChart';
 import SiteForm from './SiteForm';
 import UptimeBar from './UptimeBar';
@@ -52,12 +53,18 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
                 </span>
             </button>
 
-            {history && <UptimeBar buckets={history.buckets} now={now} />}
+            {history && (
+                <>
+                    <UptimeBar buckets={history.buckets} now={now} />
+                    <Availability metrics={history.metrics} now={now} />
+                </>
+            )}
 
             {open && (
                 <div className="flex flex-col gap-4 rounded-lg border border-hair bg-surface p-3">
                     {history && (
                         <>
+                            <Details metrics={history.metrics} />
                             <ResponseChart buckets={history.buckets} />
                             <OutageTable outages={history.outages} now={now} />
                         </>

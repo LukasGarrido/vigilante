@@ -21,7 +21,19 @@ export type Bucket = { checks: number; failures: number; responses: number; avg_
 
 export type Outage = { id: number; started_at: string; resolved_at: string | null; reason: string; alerted: boolean };
 
-// Las últimas 24 horas de un sitio, en tramos de media hora, del más antiguo al actual.
-export type SiteHistory = { site_id: number; buckets: Bucket[]; outages: Outage[] };
+// Revisiones de un periodo: las hechas, las correctas y las que tocaban.
+export type Period = { checks: number; successes: number; expected: number };
+
+export type Metrics = {
+    day: Period;
+    week: Period;
+    outages: number;
+    downtime_seconds: number;
+    p95_response_ms: number | null;
+    calm_since: string | null;
+};
+
+// Los tramos son las últimas 24 horas en medias horas, del más antiguo al actual.
+export type SiteHistory = { site_id: number; buckets: Bucket[]; outages: Outage[]; metrics: Metrics };
 
 export const listHistory = () => api<SiteHistory[]>('GET', '/api/history');

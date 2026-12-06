@@ -51,7 +51,33 @@ func TestHistoryShowsOnlyTheOwnersSites(t *testing.T) {
 		AssertJSONPath("0.outages.0.reason", "status 500").
 		AssertJSONPath("0.outages.0.resolved_at", nil).
 		AssertJSONPath("0.outages.0.alerted", false).
-		AssertJSONPath("0.outages.1.reason", "status 503")
+		AssertJSONPath("0.outages.1.reason", "status 503").
+		AssertJSONPath("0.metrics.day.checks", 4).
+		AssertJSONPath("0.metrics.day.successes", 2).
+		AssertJSONPath("0.metrics.day.expected", 1440).
+		AssertJSONPath("0.metrics.week.checks", 5).
+		AssertJSONPath("0.metrics.week.successes", 3).
+		AssertJSONPath("0.metrics.week.expected", 10080).
+		AssertJSONPath("0.metrics.p95_response_ms", 300).
+		AssertJSONPath("0.metrics.outages", 2).
+		AssertJSONPath("0.metrics.calm_since", nil) // still down
+}
+
+func TestHistoryOfASiteWithoutChecks(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	site := models.Site{UserID: user.ID, Name: "a", URL: "https://example.com"}
+	if err := model.Create(client.Context(), &site); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&user).GetJSON("/api/history").AssertOK().
+		AssertJSONPath("0.metrics.day.checks", 0).
+		AssertJSONPath("0.metrics.week.successes", 0).
+		AssertJSONPath("0.metrics.outages", 0).
+		AssertJSONPath("0.metrics.downtime_seconds", 0).
+		AssertJSONPath("0.metrics.p95_response_ms", nil).
+		AssertJSONPath("0.metrics.calm_since", nil)
 }
 
 func TestHistoryForgetsTheOutagesOfAnOldURL(t *testing.T) {
