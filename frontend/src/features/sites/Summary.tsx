@@ -1,0 +1,47 @@
+import type { Site, SiteHistory } from './api';
+import { span } from './format';
+
+type Props = { sites: Site[]; histories: Record<number, SiteHistory>; now: number };
+
+export default function Summary({ sites, histories, now }: Props) {
+    const up = sites.filter((site) => site.status === 'up').length;
+    const down = sites.filter((site) => site.status === 'down');
+    const starts = down.flatMap((site) => histories[site.id]?.outages.filter((outage) => !outage.resolved_at) ?? []);
+    const oldest = Math.min(...starts.map((outage) => Date.parse(outage.started_at)));
+
+    let responses = 0;
+    let total = 0;
+    for (const bucket of sites.flatMap((site) => histories[site.id]?.buckets ?? [])) {
+        responses += bucket.responses;
+        total += (bucket.avg_response_ms ?? 0) * bucket.responses;
+    }
+
+    return (
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Figure tone="up" label="En línea" value={up} hint={`de ${sites.length} ${sites.length === 1 ? 'sitio' : 'sitios'}`} />
+            <Figure
+                tone={down.length ? 'down' : 'up'}
+                label="Caídos"
+                value={down.length}
+                hint={!down.length ? 'Ninguno ahora' : starts.length ? `Desde hace ${span(now - oldest)}` : 'Ahora'}
+            />
+            <Figure tone="info" label="Respuesta" value={responses ? `${Math.round(total / responses)} ms` : '—'} hint="Media de 24 horas" />
+        </dl>
+    );
+}
+
+const tones = {
+    up: { strip: 'bg-up', plane: 'bg-up-plane' },
+    down: { strip: 'bg-down', plane: 'bg-down-plane' },
+    info: { strip: 'bg-info', plane: 'bg-info-plane' },
+};
+
+function Figure({ tone, label, value, hint }: { tone: keyof typeof tones; label: string; value: string | number; hint: string }) {
+    return (
+        <div className={`overflow-hidden rounded-lg border border-hair shadow-card ${tones[tone].plane}`}>
+            <dt className={`px-4 py-2 text-xs font-bold tracking-wide text-white uppercase ${tones[tone].strip}`}>{label}</dt>
+            <dd className="px-4 pt-2 text-2xl font-bold tabular-nums">{value}</dd>
+            <dd className="px-4 pb-3 text-xs">{hint}</dd>
+        </div>
+    );
+}

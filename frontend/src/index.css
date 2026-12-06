@@ -1,11 +1,303 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/syne';
+
+/* La paleta violeta (50 a 950) es la única fuente de los neutros y del color de marca. */
+:root {
+    --iris-50: #f0f2fd;
+    --iris-100: #e4e7fb;
+    --iris-200: #cdd2f8;
+    --iris-300: #afb4f2;
+    --iris-400: #8f8fea;
+    --iris-500: #7b73e1;
+    --iris-600: #6a58d3;
+    --iris-700: #5c49b9;
+    --iris-800: #4b3d96;
+    --iris-900: #3f3778;
+    --iris-950: #211c3c;
+}
+
+/* Claro por omisión; oscuro si lo pide el sistema o la persona (`data-theme` en <html>). */
+:root {
+    color-scheme: light;
+    --ground: var(--iris-50);
+    --surface: #ffffff;
+    --sunk: var(--iris-100);
+    --ink: var(--iris-950);
+    --ink-2: var(--iris-800);
+    --hair: var(--iris-200);
+    --field: var(--iris-400);
+    --focus: var(--iris-700);
+    --button: var(--iris-600);
+    --button-hover: var(--iris-700);
+    --band: color-mix(in srgb, var(--iris-900) 55%, var(--iris-950));
+    --band-ink: var(--iris-100);
+    --band-muted: var(--iris-300);
+    --up: #23764a;
+    --up-plane: #d6ecdf;
+    --down: #b84a3e;
+    --down-plane: #f5dbd6;
+    --info: #2b6cb0;
+    --info-plane: #dce8f6;
+    --neg: #a33d32;
+    --shadow:
+        0 0 0 1px color-mix(in srgb, var(--iris-950) 8%, transparent),
+        0 10px 15px -3px color-mix(in srgb, var(--iris-950) 6%, transparent);
+    --glow-a: color-mix(in srgb, var(--iris-600) 10%, transparent);
+    --glow-b: color-mix(in srgb, var(--iris-300) 6%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        color-scheme: dark;
+        --ground: #0e0e11;
+        --surface: color-mix(in srgb, white 5%, var(--ground));
+        --sunk: color-mix(in srgb, white 9%, var(--ground));
+        --ink: var(--iris-50);
+        --ink-2: var(--iris-300);
+        --hair: color-mix(in srgb, white 13%, var(--ground));
+        --focus: var(--iris-300);
+        --button-hover: var(--iris-500);
+        --band: var(--ground);
+        --up-plane: #12432d;
+        --down-plane: #5c2620;
+        --info-plane: #173a66;
+        --neg: #ef9a8f;
+        --shadow:
+            0 1px 2px color-mix(in srgb, var(--iris-950) 60%, transparent),
+            0 8px 22px -12px color-mix(in srgb, var(--iris-950) 60%, transparent),
+            0 0 0 1px color-mix(in srgb, var(--iris-300) 5%, transparent);
+        --glow-a: color-mix(in srgb, var(--iris-600) 18%, transparent);
+        --glow-b: color-mix(in srgb, var(--iris-300) 7%, transparent);
+    }
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --ground: #0e0e11;
+    --surface: color-mix(in srgb, white 5%, var(--ground));
+    --sunk: color-mix(in srgb, white 9%, var(--ground));
+    --ink: var(--iris-50);
+    --ink-2: var(--iris-300);
+    --hair: color-mix(in srgb, white 13%, var(--ground));
+    --focus: var(--iris-300);
+    --button-hover: var(--iris-500);
+    --band: var(--ground);
+    --up-plane: #12432d;
+    --down-plane: #5c2620;
+    --info-plane: #173a66;
+    --neg: #ef9a8f;
+    --shadow:
+        0 1px 2px color-mix(in srgb, var(--iris-950) 60%, transparent),
+        0 8px 22px -12px color-mix(in srgb, var(--iris-950) 60%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--iris-300) 5%, transparent);
+    --glow-a: color-mix(in srgb, var(--iris-600) 18%, transparent);
+    --glow-b: color-mix(in srgb, var(--iris-300) 7%, transparent);
+}
+
+@theme inline {
+    --font-sans: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Syne Variable', 'Outfit Variable', sans-serif;
+    --color-ground: var(--ground);
+    --color-surface: var(--surface);
+    --color-sunk: var(--sunk);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-hair: var(--hair);
+    --color-field: var(--field);
+    --color-button: var(--button);
+    --color-button-hover: var(--button-hover);
+    --color-band: var(--band);
+    --color-band-ink: var(--band-ink);
+    --color-band-muted: var(--band-muted);
+    --color-iris-950: var(--iris-950);
+    --color-up: var(--up);
+    --color-up-plane: var(--up-plane);
+    --color-down: var(--down);
+    --color-down-plane: var(--down-plane);
+    --color-info: var(--info);
+    --color-info-plane: var(--info-plane);
+    --color-neg: var(--neg);
+    --shadow-card: var(--shadow);
+}
 
 @layer base {
     body {
-        @apply min-h-screen bg-slate-950 text-slate-100;
+        @apply min-h-screen bg-ground font-sans text-sm text-ink;
+        -webkit-tap-highlight-color: color-mix(in srgb, var(--button) 18%, transparent);
+    }
+
+    /* Una luz ambiental muy tenue en el fondo. */
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background:
+            radial-gradient(70% 50% at 100% 0%, var(--glow-a), transparent 70%),
+            radial-gradient(60% 45% at 30% 100%, var(--glow-b), transparent 75%);
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--field) transparent;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, #f0b429 55%, transparent);
+        color: var(--ink);
+    }
+
+    input {
+        caret-color: var(--focus);
+    }
+
+    h1,
+    h2 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
     }
 
     button {
         cursor: pointer;
     }
+
+    a,
+    button,
+    input {
+        transition:
+            background-color 140ms ease-out,
+            border-color 140ms ease-out,
+            color 140ms ease-out,
+            transform 120ms ease-out;
+    }
+
+    button:active:not(:disabled) {
+        transform: translateY(1px);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+}
+
+/* Al entrar y salir de la sesión: el contenido se funde y el título sube desde abajo, desenfocado. */
+@keyframes title-enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+        filter: blur(4px);
+    }
+}
+
+@keyframes screen-enter {
+    from {
+        opacity: 0;
+    }
+}
+
+.screen-enter {
+    animation: screen-enter 180ms ease-out;
+}
+
+.title-enter {
+    animation: title-enter 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Mientras se espera al servidor: barra fina y, si tarda, contenido atenuado. */
+.progress-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 70;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--button), transparent) no-repeat;
+    background-size: 40% 100%;
+    animation: progress 1s ease-in-out infinite;
+}
+
+@keyframes progress {
+    from {
+        background-position: -40% 0;
+    }
+    to {
+        background-position: 140% 0;
+    }
+}
+
+html[data-busy] main {
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 200ms ease-out;
+}
+
+/* Cambio de tema: lo anima theme.ts; sin esto el navegador haría además su propio fundido. */
+.theme-circle::view-transition-old(root),
+.theme-circle::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+.theme-circle::view-transition-old(root) {
+    z-index: 1;
+}
+
+/* El tema nuevo arranca cerrado: sin esto se pintaría entero antes de abrir el círculo. */
+.theme-circle::view-transition-new(root) {
+    z-index: 2;
+    clip-path: circle(0px at var(--wipe-x, 50%) var(--wipe-y, 50%));
+}
+
+.theme-circle * {
+    transition: none !important;
+}
+
+/* Para navegadores sin View Transitions. */
+.theme-fade,
+.theme-fade * {
+    transition:
+        background-color 400ms ease,
+        color 400ms ease,
+        border-color 400ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0ms !important;
+        transition-delay: 0ms !important;
+        animation: none !important;
+    }
+
+    button:active:not(:disabled) {
+        transform: none;
+    }
+}
+
+/* Icono del botón de tema. */
+.icon-sun {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .icon-sun {
+        display: block;
+    }
+
+    :root:not([data-theme='light']) .icon-moon {
+        display: none;
+    }
+}
+
+:root[data-theme='dark'] .icon-sun {
+    display: block;
+}
+
+:root[data-theme='dark'] .icon-moon {
+    display: none;
 }
