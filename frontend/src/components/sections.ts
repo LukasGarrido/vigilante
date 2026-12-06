@@ -8,10 +8,13 @@ export const sections = [
     { path: '/systems', label: 'Sistemas', icon: 'M10 2l7 4v8l-7 4-7-4V6zM10 10l7-4M10 10L3 6M10 10v8' },
 ] as const;
 
-export type SectionPath = (typeof sections)[number]['path'];
+// El perfil no está en el menú: se abre al entrar y desde el nombre de la barra lateral.
+export const profilePath = '/profile';
+
+export type SectionPath = (typeof sections)[number]['path'] | typeof profilePath;
 
 // Una dirección desconocida lleva a la primera sección.
-const current = (): SectionPath => sections.find((section) => section.path === location.pathname)?.path ?? '/';
+const current = (): SectionPath => (location.pathname === profilePath ? profilePath : (sections.find((section) => section.path === location.pathname)?.path ?? '/'));
 
 export function useSection() {
     const [section, setSection] = useState(current);
