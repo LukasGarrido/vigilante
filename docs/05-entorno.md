@@ -74,6 +74,8 @@ Lo que define `compose.yaml` tiene prioridad sobre `backend/.env`. `backend/.env
 | `docker compose exec frontend npm install <paquete>` | Añadir una dependencia del frontend |
 | `docker compose exec frontend npm run build` | Tipos y compilación del frontend |
 
+Tras una migración que cambia columnas, reinicia `backend`, `worker` y `scheduler` (`docker compose restart backend worker scheduler`): sus conexiones recuerdan la forma anterior de la tabla y fallan con "cached plan must not change result type".
+
 No uses `laravel dev`: esperaba el frontend dentro del proyecto Go. Su trabajo lo hacen los servicios de compose.
 
 ## Probar una caída
@@ -98,6 +100,23 @@ El correo "caído" sale si el sitio sigue sin responder 2 minutos después, y el
 docker compose exec backend laravel workflow:list
 ```
 
+## Agente de tu equipo
+
+El agente mide la máquina donde corre, así que se ejecuta **fuera de Docker** (dentro mediría el contenedor). Tiene su propio módulo en `agent/` y se compila con Docker, sin instalar Go:
+
+```powershell
+docker run --rm -v "${PWD}/agent:/src" -w /src golang:1.27-trixie sh -c 'GOOS=windows CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o dist/vigilante-agent.exe . && GOOS=linux CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o dist/vigilante-agent-linux .'
+```
+
+En el panel, **Tu equipo** → *Crear clave*. Luego, en PowerShell:
+
+```powershell
+$env:VIGILANTE_KEY = '<la clave>'
+.\agent\dist\vigilante-agent.exe -url http://localhost:5173
+```
+
+`-once` mide y muestra los datos sin enviarlos; `-every` cambia el intervalo (30 s por defecto). Fuera de este equipo, `-url` debe ser `https`.
+
 ## Tareas programadas
 
 Definidas en `backend/commands/schedule.go`:
@@ -107,6 +126,8 @@ Definidas en `backend/commands/schedule.go`:
 | `sites:check` | Cada minuto, sin solaparse | Revisa los sitios |
 | `resend-alerts` | Cada minuto, sin solaparse | Reenvía los avisos de incidentes que quedaron pendientes |
 | `prune-checks` | A las 00:00 | Borra revisiones de más de 7 días |
+| `machine-alerts` | Cada minuto, sin solaparse | Avisa de máquinas que dejaron de enviar datos o con el disco casi lleno |
+| `prune-metrics` | A las 00:00 | Borra métricas de máquinas de más de 7 días |
 | `workflow:recover` | Cada 5 minutos | Despierta workflows que se quedaron sin su aviso en la cola |
 | `workflow:prune` | A las 00:00 | Borra ejecuciones terminadas hace más de 24 horas |
 

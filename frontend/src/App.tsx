@@ -37,8 +37,8 @@ function Panel({ user, reverbKey, onLogout }: PanelProps) {
     return (
         <Shell name={user.name} section={section} onNavigate={go} onLogout={() => void logout().finally(onLogout)}>
             {section === '/' && <DashboardPage user={user} reverbKey={reverbKey} onLogout={onLogout} />}
-            {section === '/computer' && <ComputerPage />}
-            {section === '/servers' && <ServersPage />}
+            {section === '/computer' && <ComputerPage onLogout={onLogout} />}
+            {section === '/servers' && <ServersPage onLogout={onLogout} />}
         </Shell>
     );
 }

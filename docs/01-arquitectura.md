@@ -58,6 +58,13 @@ Solo se hablan por HTTP y WebSockets. No comparten código ni dependencias.
 | `GET`, `POST /api/sites` | Listar y crear | Sí |
 | `PUT`, `DELETE /api/sites/{id}` | Editar y borrar | Sí |
 | `GET /api/history` | Últimas 24 horas, caídas recientes y métricas de cada sitio del usuario | Sí |
+| `GET /api/machines` | El equipo y los servidores del usuario, con su estado, la última medición y 24 horas en tramos de 5 minutos | Sí |
+| `GET`, `POST`, `DELETE /api/computer` | Ver, conectar y desconectar el equipo del usuario | Sí |
+| `POST /api/servers`, `DELETE /api/servers/{id}` | Conectar y desconectar un servidor (hasta 10) | Sí |
+| `POST /api/computer/key`, `POST /api/servers/{id}/key` | Crear una clave nueva; la anterior deja de valer | Sí |
+| `POST /api/agent/metrics` | Lo que envía el agente. Se identifica con su clave (`Authorization: Bearer`), no con sesión | No |
+
+La clave de una máquina solo aparece en la respuesta que la crea (al conectarla o al crear una nueva). Un servidor ajeno responde 404.
 
 Los errores de validación responden 422 con `errors` por campo. Para escribir, el frontend devuelve la cookie `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN`.
 
@@ -71,8 +78,9 @@ Los tipos de las respuestas se escriben a mano en cada lado. Un cambio en el JSO
 backend/                Laravel Go
   bootstrap/app.go
   routes/               web.go, api.go, channels.go
-  handlers/             sites, history, sessions, registrations: responden JSON
-  models/               user.go, site.go, check.go, incident.go
+  handlers/             sites, history, sessions, registrations, computer, computerkeys, servers, serverkeys, fleet, agent: responden JSON
+  models/               user.go, site.go, check.go, incident.go, machine.go
+  machines/             claves de máquina, métricas recibidas y su resumen
   monitor/              revisa y registra (ver abajo)
   commands/             check_sites.go, schedule.go
   events/               caída, recuperación, descarte y revisión
@@ -90,6 +98,7 @@ frontend/               React
     pages/              login y panel
     features/           auth y sites: componentes, llamadas a la API y tiempo real
     components/         piezas compartidas: botones, campos, armazón y tema
+agent/                  Programa en Go que mide una máquina y envía los datos (su propio go.mod)
 docs/
 compose.yaml
 ```

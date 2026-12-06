@@ -55,6 +55,19 @@ Un incidente que se cerró sin haber avisado la caída no genera ningún correo.
 
 En desarrollo los correos van a Mailpit (<http://localhost:8025>), que los guarda sin enviarlos. Laravel Go v0.2.0 solo trae `resend`, `ses`, `log` y `failover`, así que el mailer `smtp` es un transporte propio (`mails/smtp.go`), registrado en `bootstrap/app.go`. Llegan al dueño del sitio.
 
+## Alertas de máquinas
+
+Más simples que las de sitios: una tarea (`machine-alerts`, cada minuto, en `backend/machines/alerts.go`) compara el estado de cada máquina con lo ya avisado y envía lo que cambió. Lo avisado se guarda en `machines` y evita repetir el correo.
+
+| Situación | Correo | Se anota en |
+|---|---|---|
+| Sin datos durante 5 minutos (solo si ya envió alguno) | "dejó de enviar datos" | `offline_alerted_at` |
+| Vuelve a enviar | "volvió a enviar datos" | Borra `offline_alerted_at` |
+| Disco al 90 % o más | "disco casi lleno" | `disk_alerted_at` |
+| Disco por debajo del 85 % | Ninguno | Borra `disk_alerted_at` |
+
+Entre el 85 % y el 90 % no se avisa de nuevo, para que un disco que oscila no envíe un correo cada vez. Si el correo falla no se anota nada y la tarea lo reintenta al minuto siguiente. Las marcas se escriben columna a columna: un reporte que llega a la vez no las pisa.
+
 ## Casos a cubrir con pruebas
 
 En `backend/workflows/` (`incident_test.go`, `resend_test.go`) y `backend/monitor/incident_test.go`.

@@ -53,6 +53,38 @@ Una fila por caída.
 
 Las tres últimas columnas se explican en [Alertas](03-alertas.md). Al borrar un sitio, sus incidentes se borran con él.
 
+## `machines`
+
+Un equipo o servidor que envía sus métricas con el agente. Cada usuario tiene como mucho un `computer` y hasta 10 `server`.
+
+| Campo | Notas |
+|---|---|
+| `id` | |
+| `user_id` | Dueño. Se borra junto con el usuario |
+| `kind` | `computer` o `server` |
+| `name` | |
+| `key_hash` | SHA-256 de la clave del agente, única. La clave no se guarda |
+| `key_prefix` | Primeros caracteres de la clave, para reconocerla |
+| `hostname`, `platform`, `cores` | Los envía el agente |
+| `last_seen_at` | Último reporte recibido |
+| `offline_alerted_at`, `disk_alerted_at` | Cuándo se avisó de que dejó de enviar datos o de que el disco está casi lleno. Nulos cuando ya no ocurre. Ver [Alertas](03-alertas.md) |
+
+Índice único parcial: `user_id` donde `kind = 'computer'`.
+
+## `machine_metrics`
+
+Una fila por reporte del agente (cada 30 segundos). Una tarea diaria borra las de más de 7 días.
+
+| Campo | Notas |
+|---|---|
+| `id` | |
+| `machine_id` | Se borra junto con la máquina |
+| `cpu_percent` | De 0 a 100 |
+| `memory_used`, `memory_total` | Bytes |
+| `disk_used`, `disk_total` | Bytes, del disco del sistema |
+| `uptime_seconds` | |
+| `recorded_at` | La hora del servidor, no la de la máquina. Índice `(machine_id, recorded_at)` |
+
 ## Estados
 
 | De | A | Qué ocurre |
