@@ -1,6 +1,6 @@
 import { api } from '../../api';
 
-export type User = { id: number; name: string; email: string };
+export type User = { id: number; name: string; email: string; created_at?: string };
 
 export type Session = { user: User | null; registration: boolean; reverb_key: string };
 

@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import { sections, type SectionPath } from './sections';
+import { profilePath, sections, type SectionPath } from './sections';
 import './shell.css';
 import ThemeButton from './ThemeButton';
 
@@ -71,12 +71,18 @@ export default function Shell({ name, section, onNavigate, onLogout, children }:
                         ))}
                     </nav>
                     <div className="mt-auto flex flex-col gap-2 rounded-lg bg-iris-950/28 p-3">
-                        <div className="flex items-center gap-3">
+                        <a
+                            href={profilePath}
+                            aria-current={section === profilePath ? 'page' : undefined}
+                            aria-label={`Tu perfil, ${name}`}
+                            className="flex items-center gap-3 rounded-lg p-1 hover:bg-band-ink/10 aria-[current=page]:bg-band-ink/15"
+                            onClick={(event) => follow(event, profilePath)}
+                        >
                             <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-field font-bold text-iris-950">
                                 {name.slice(0, 2).toUpperCase()}
                             </span>
                             <span className="truncate font-semibold text-white">{name}</span>
-                        </div>
+                        </a>
                         <div className="flex gap-2">
                             <ThemeButton className={bandButton} />
                             <button type="button" className={`min-h-9 flex-1 px-3 ${bandButton}`} onClick={onLogout}>
