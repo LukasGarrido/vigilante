@@ -37,10 +37,13 @@ function Panel({ user, reverbKey, onLogout }: PanelProps) {
 
     return (
         <Shell name={user.name} section={section} onNavigate={go} onLogout={() => void logout().finally(onLogout)}>
-            {section === '/' && <DashboardPage user={user} reverbKey={reverbKey} onLogout={onLogout} />}
-            {section === '/computer' && <ComputerPage onLogout={onLogout} />}
-            {section === '/servers' && <ServersPage onLogout={onLogout} />}
-            {section === '/systems' && <SystemsPage onLogout={onLogout} />}
+            {/* Con la clave, cada módulo entra con su animación al cambiar de sección. */}
+            <div key={section} className="section-enter flex flex-col gap-4">
+                {section === '/' && <DashboardPage user={user} reverbKey={reverbKey} onLogout={onLogout} />}
+                {section === '/computer' && <ComputerPage onLogout={onLogout} />}
+                {section === '/servers' && <ServersPage onLogout={onLogout} />}
+                {section === '/systems' && <SystemsPage onLogout={onLogout} />}
+            </div>
         </Shell>
     );
 }

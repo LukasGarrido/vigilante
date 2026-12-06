@@ -20,7 +20,7 @@ export default function SystemsPage({ onLogout }: { onLogout: () => void }) {
             </header>
 
             {error && <p className="text-neg">{error}</p>}
-            {!data && !error && <p className="text-ink-2">Cargando…</p>}
+            {!data && !error && <p className="loading-delay text-ink-2">Cargando…</p>}
 
             {data && adding && (
                 <div className="rounded-lg border border-hair bg-surface p-4 shadow-card">

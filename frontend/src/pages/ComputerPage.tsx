@@ -26,7 +26,7 @@ export default function ComputerPage({ onLogout }: { onLogout: () => void }) {
             </header>
 
             {error && <p className="text-neg">{error}</p>}
-            {!state.loaded && !error && <p className="text-ink-2">Cargando…</p>}
+            {!state.loaded && !error && <p className="loading-delay text-ink-2">Cargando…</p>}
 
             {secret && <KeyNotice secret={secret} kind="computer" onDone={() => setSecret(null)} />}
             {state.loaded && !secret && (

@@ -43,7 +43,7 @@ export default function DashboardPage({ user, reverbKey, onLogout }: Props) {
             )}
 
             {error && <p className="text-neg">{error}</p>}
-            {sorted === null && !error && <p className="text-ink-2">Cargando…</p>}
+            {sorted === null && !error && <p className="loading-delay text-ink-2">Cargando…</p>}
             {sorted?.length === 0 && <p className="text-ink-2">Todavía no vigilas ningún sitio.</p>}
 
             {sorted && sorted.length > 0 && (

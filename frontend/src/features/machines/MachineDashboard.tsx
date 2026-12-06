@@ -52,7 +52,7 @@ export default function MachineDashboard({ id, onBack, onGone, onUnauthorized, o
             </header>
 
             {error && <p className="text-neg">{error}</p>}
-            {!state.loaded && !error && <p className="text-ink-2">Cargando…</p>}
+            {!state.loaded && !error && <p className="loading-delay text-ink-2">Cargando…</p>}
 
             {state.loaded && (
                 <>
