@@ -57,6 +57,7 @@ Solo se hablan por HTTP y WebSockets. No comparten código ni dependencias.
 | `POST /api/users` | Registro, si `ALLOW_REGISTRATION=true` | No |
 | `GET`, `POST /api/sites` | Listar y crear | Sí |
 | `PUT`, `DELETE /api/sites/{id}` | Editar y borrar | Sí |
+| `GET /api/history` | Últimas 24 horas y caídas recientes de cada sitio del usuario | Sí |
 
 Los errores de validación responden 422 con `errors` por campo. Para escribir, el frontend devuelve la cookie `XSRF-TOKEN` en la cabecera `X-XSRF-TOKEN`.
 
@@ -70,7 +71,7 @@ Los tipos de las respuestas se escriben a mano en cada lado. Un cambio en el JSO
 backend/                Laravel Go
   bootstrap/app.go
   routes/               web.go, api.go, channels.go
-  handlers/             sites, sessions, registrations: responden JSON
+  handlers/             sites, history, sessions, registrations: responden JSON
   models/               user.go, site.go, check.go, incident.go
   monitor/              revisa y registra (ver abajo)
   commands/             check_sites.go, schedule.go
@@ -88,7 +89,7 @@ frontend/               React
     main.tsx, App.tsx   entrada de la aplicación
     pages/              login y panel
     features/           auth y sites: componentes, llamadas a la API y tiempo real
-    components/         piezas compartidas
+    components/         piezas compartidas: botones, campos, armazón y tema
 docs/
 compose.yaml
 ```
@@ -105,6 +106,7 @@ compose.yaml
 | `edit.go`, `discard.go` | Edita o borra sitios y descarta sus incidentes |
 | `client.go` | Arma el cliente protegido según la configuración |
 | `prune.go` | Borra las revisiones antiguas |
+| `history.go` | Resume las últimas 24 horas y las caídas recientes |
 
 ## Flujo de una revisión
 
@@ -124,3 +126,9 @@ compose.yaml
 5. **Un solo incidente abierto por sitio.** Índice único parcial en la base de datos y `workflow.StartOnce`.
 6. **API y React separados.** Cada lado tiene sus dependencias y su imagen. Se dejó Inertia, que viene con el framework, para ganar orden e independencia; a cambio hay que escribir a mano los endpoints JSON, el login y el manejo de errores en React.
 7. **Sesión y `routes/api.go`.** En Laravel Go, `api.go` no guarda estado. Las rutas con login irán en `web.go` (sesión y CSRF), bajo el prefijo `/api` para que el proxy las reenvíe. El framework no trae rutas de login ni de registro: se escribieron en `handlers/`.
+
+## Panel
+
+- **Historial.** `GET /api/history` devuelve, por sitio, 48 tramos de media hora y las 5 últimas caídas. La base de datos suma las revisiones. El frontend lo vuelve a pedir tras las revisiones que llegan en vivo.
+- **Estilo.** Los colores son variables CSS en `frontend/src/index.css`, con tema claro y oscuro. Manda lo elegido con "Cambiar tema" (se guarda en el navegador) y, si no, el sistema.
+- **Fuentes.** Outfit y Syne (licencia OFL) vienen de los paquetes `@fontsource-variable` y las sirve el propio frontend.
