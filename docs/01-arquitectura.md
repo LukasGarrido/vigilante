@@ -141,7 +141,7 @@ compose.yaml
   | p95 (24 h) | Tiempo que no superó el 95 % de las respuestas |
   | Sin caídas desde | Fin de la última caída o, si no hubo, alta del sitio. Vacío si está caído o sin revisar |
 
-  Límites: un incidente abierto sigue sumando tiempo caído aunque no se haya revisado (contenedores apagados), y al cambiar la URL las revisiones de la anterior siguen contando hasta que se borran a los 7 días.
+  Límites: un incidente abierto sigue sumando tiempo caído aunque no se haya revisado (contenedores apagados). Al cambiar la URL se borran las revisiones de la anterior; las caídas que ya se habían avisado por completo siguen en la lista y en la cuenta de 7 días.
 - **Estilo.** Los colores son variables CSS en `frontend/src/index.css`, con tema claro y oscuro. Manda lo elegido con el botón de tema (se guarda en el navegador) y, si no, el sistema.
 - **Efectos.** El tema nuevo se abre en círculo desde su botón (icono de sol o luna, también en la pantalla de entrada); la barra lateral se oculta con una transición y en pantallas angostas queda tras el botón "Menú"; los botones y campos cambian con suavidad. Con "reducir movimiento" activado no hay animaciones.
 - **Esperas.** En las acciones de la persona (guardar, borrar, entrar) aparece una barra fina a los 150 ms, el contenido se atenúa a los 500 ms y a los 3 s sale un aviso. Las lecturas automáticas no avisan.
