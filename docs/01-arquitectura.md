@@ -63,7 +63,11 @@ Solo se hablan por HTTP y WebSockets. No comparten código ni dependencias.
 | `GET`, `POST`, `DELETE /api/computer` | Ver, conectar y desconectar el equipo del usuario | Sí |
 | `POST /api/servers`, `DELETE /api/servers/{id}` | Conectar y desconectar un servidor (hasta 10) | Sí |
 | `POST /api/computer/key`, `POST /api/servers/{id}/key` | Crear una clave nueva; la anterior deja de valer | Sí |
+| `GET`, `POST /api/systems` | Listar y crear sistemas. Cada uno lleva `name`, `machine_id` (opcional) y `site_ids` | Sí |
+| `PUT`, `DELETE /api/systems/{id}` | Editar y borrar. Borrar un sistema no borra sus sitios ni su máquina | Sí |
 | `POST /api/agent/metrics` | Lo que envía el agente. Se identifica con su clave (`Authorization: Bearer`), no con sesión | No |
+
+Un sistema agrupa una máquina y sitios del usuario (hasta 20 sistemas). Una máquina o un sitio ajeno responde 422 y un sistema ajeno, 404. Un sitio pertenece a un solo sistema: al añadirlo a otro, pasa a este.
 
 La clave de una máquina solo aparece en la respuesta que la crea (al conectarla o al crear una nueva). Un servidor ajeno responde 404.
 
@@ -79,9 +83,10 @@ Los tipos de las respuestas se escriben a mano en cada lado. Un cambio en el JSO
 backend/                Laravel Go
   bootstrap/app.go
   routes/               web.go, api.go, channels.go
-  handlers/             sites, history, sessions, registrations, computer, computerkeys, servers, serverkeys, fleet, agent: responden JSON
-  models/               user.go, site.go, check.go, incident.go, machine.go
+  handlers/             sites, history, sessions, registrations, computer, computerkeys, servers, serverkeys, fleet, systems, agent: responden JSON
+  models/               user.go, site.go, check.go, incident.go, machine.go, system.go
   machines/             claves de máquina, métricas recibidas y su resumen
+  systems/              agrupar una máquina y sitios en un sistema
   monitor/              revisa y registra (ver abajo)
   commands/             check_sites.go, schedule.go
   events/               caída, recuperación, descarte y revisión
@@ -155,7 +160,8 @@ compose.yaml
 - **Orden.** La lista se puede ordenar por caídos primero, más lentos (media de 24 horas) o menor disponibilidad (24 horas); los sitios sin datos van al final. La caja "Respuesta" nombra al más lento.
 - **Confirmaciones.** Borrar un sitio y guardar cambios en uno piden confirmación en un modal (`components/ConfirmDialog.tsx`, sobre el `<dialog>` nativo). El foco empieza en "Cancelar" y Escape lo cierra. Cambiar la URL avisa de que se borran las revisiones anteriores; un cambio solo de nombre no; sin cambios no pregunta.
 - **Estilo.** Los colores son variables CSS en `frontend/src/index.css`, con tema claro y oscuro. Manda lo elegido con el botón de tema (se guarda en el navegador) y, si no, el sistema. El tema guardado se aplica antes de pintar con `frontend/public/theme.js`.
-- **Secciones.** El menú lateral tiene "Sitios" (`/`), "Tu equipo" (`/computer`), "Tus servidores" (`/servers`) y "Sistemas" (`/systems`, todavía solo un anuncio, [issue 22](https://github.com/LukasGarrido/vigilante/issues/22)). No hay router: `components/sections.ts` define las direcciones y el servidor abierto en su dashboard es estado de la pantalla.
+- **Secciones.** El menú lateral tiene "Sitios" (`/`), "Tu equipo" (`/computer`), "Tus servidores" (`/servers`) y "Sistemas" (`/systems`, [issue 22](https://github.com/LukasGarrido/vigilante/issues/22)). No hay router: `components/sections.ts` define las direcciones y el servidor abierto en su dashboard es estado de la pantalla.
+- **Sistemas.** Un sistema junta una máquina y sitios (formulario con nombre, máquina y casillas de sitios). Cada tarjeta muestra si todo está en orden o cuántos sitios están caídos, la máquina con su CPU, memoria y disco, y al abrirla los sitios y una gráfica que pone la latencia media de los sitios (24 h, medias horas) junto a la CPU de la máquina (24 h, tramos de 5 minutos) sobre el mismo eje de tiempo. Editar y borrar piden confirmación; borrar solo deshace la agrupación. Fase 2 pendiente: procesos medidos por el agente.
 - **Dashboard de servidores.** "Tus servidores" abre con una vista general (en línea, CPU media, disco más lleno) y una tarjeta por servidor. Al pulsar una se abre su dashboard: selector de rango, cifras de ahora, resumen del rango (CPU media y pico, pico de memoria, tiempo sin datos), una franja con los tramos que enviaron datos y las gráficas con una línea roja en el 90 %. El rango decide el tamaño de los tramos, para que cada gráfica tenga entre 60 y 290 puntos:
 
   | Rango | Tramos |

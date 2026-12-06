@@ -18,6 +18,7 @@ Estado actual de cada sitio registrado.
 | `last_checked_at` | Nulo hasta la primera revisión |
 | `last_status_code` | Nulo si no hubo respuesta |
 | `last_response_ms` | |
+| `system_id` | Sistema al que pertenece, si tiene. Pasa a nulo al borrar el sistema |
 | `created_at`, `updated_at` | |
 
 ## `checks`
@@ -70,6 +71,20 @@ Un equipo o servidor que envía sus métricas con el agente. Cada usuario tiene 
 | `offline_alerted_at`, `disk_alerted_at` | Cuándo se avisó de que dejó de enviar datos o de que el disco está casi lleno. Nulos cuando ya no ocurre. Ver [Alertas](03-alertas.md) |
 
 Índice único parcial: `user_id` donde `kind = 'computer'`.
+
+## `systems`
+
+Agrupa una máquina y sitios del usuario. Hasta 20 por usuario.
+
+| Campo | Notas |
+|---|---|
+| `id` | |
+| `user_id` | Dueño. Se borra junto con el usuario |
+| `name` | |
+| `machine_id` | Máquina del sistema, opcional. Pasa a nulo al borrar la máquina |
+| `created_at`, `updated_at` | |
+
+Los sitios del sistema son los que tienen su `id` en `sites.system_id`.
 
 ## `machine_metrics`
 

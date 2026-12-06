@@ -8,6 +8,7 @@ export type Site = {
     last_checked_at: string | null;
     last_status_code: number | null;
     last_response_ms: number | null;
+    system_id: number | null;
 };
 
 export type SiteData = { name: string; url: string };

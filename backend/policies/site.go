@@ -23,3 +23,13 @@ func ownsSite(site *models.Site) auth.Ability[models.User] {
 		return nil
 	}
 }
+
+func ManageSystem(system *models.System) auth.Ability[models.User] {
+	return func(_ context.Context, user *models.User) error {
+		if user.ID != system.UserID {
+			return auth.DenyAsNotFound()
+		}
+
+		return nil
+	}
+}

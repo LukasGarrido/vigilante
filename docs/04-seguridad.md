@@ -32,6 +32,7 @@ El contenedor `target` está en la red interna. Se permite con una lista explíc
 - Crear una clave nueva anula la anterior al instante. Desconectar el equipo borra la máquina y sus datos.
 - `POST /api/agent/metrics` limita a 30 reportes por minuto y valida los rangos. La máquina sale de la clave, nunca del cuerpo, y la hora es la del servidor.
 - Cada usuario consulta solo sus máquinas: las consultas parten de `user_id`, y un servidor ajeno responde 404. Hay un máximo de 10 servidores por usuario.
+- Un sistema solo une máquinas y sitios del propio usuario: una máquina o un sitio ajeno se rechaza con 422 y un sistema ajeno responde 404. Los sitios se asignan con una consulta que también parte de `user_id`.
 - El agente rechaza una dirección `http` que no sea de este mismo equipo: fuera de él, la clave solo viaja por HTTPS.
 
 ## Frontend y backend
