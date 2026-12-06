@@ -27,7 +27,7 @@ type Checked struct {
 // the ones that could not be saved.
 func CheckAll(ctx context.Context, client *http.Client, sites []models.Site) ([]Checked, error) {
 	all, err := task.Map(ctx, sites, Concurrency, func(ctx context.Context, site models.Site) (Checked, error) {
-		result := Probe(ctx, client, site.URL)
+		result := ProbeConfirmed(ctx, client, site.URL)
 		// An interrupted run says nothing about the site: do not record it as down.
 		if err := ctx.Err(); err != nil {
 			return Checked{}, err
