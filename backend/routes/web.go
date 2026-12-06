@@ -38,6 +38,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Delete("/computer", computer.Destroy)
 		route.Post("/computer/key", computerkeys.Store)
 		route.Get("/machines", fleet.Index)
+		route.Get("/machines/{machine}", fleet.Show)
 		route.Post("/servers", servers.Store)
 		route.Delete("/servers/{server}", servers.Destroy)
 		route.Post("/servers/{server}/key", serverkeys.Store)

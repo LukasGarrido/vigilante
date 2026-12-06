@@ -11,13 +11,43 @@ import (
 	"app/models"
 )
 
-const (
-	window     = 24 * time.Hour
-	bucketSize = 5 * time.Minute
-	buckets    = int(window / bucketSize)
-	// staleAfter is how long without a report before a machine counts as offline.
-	staleAfter = 2 * time.Minute
-)
+// staleAfter is how long without a report before a machine counts as offline.
+const staleAfter = 2 * time.Minute
+
+// Range is how far back a dashboard looks, and how coarse its steps are.
+// The steps keep every range near 60 to 290 points, which is what a chart can show.
+type Range struct {
+	Name   string
+	Window time.Duration
+	Bucket time.Duration
+}
+
+func (r Range) buckets() int { return int(r.Window / r.Bucket) }
+
+// Ranges are the ones a dashboard offers. The last cannot go past Retention.
+var Ranges = []Range{
+	{"1h", time.Hour, time.Minute},
+	{"6h", 6 * time.Hour, 5 * time.Minute},
+	{"24h", 24 * time.Hour, 5 * time.Minute},
+	{"7d", Retention, time.Hour},
+}
+
+// Day is the range of the lists.
+var Day = Ranges[2]
+
+// ParseRange finds a range by name. An empty name is the day.
+func ParseRange(name string) (Range, bool) {
+	if name == "" {
+		return Day, true
+	}
+	for _, r := range Ranges {
+		if r.Name == name {
+			return r, true
+		}
+	}
+
+	return Range{}, false
+}
 
 // Bucket sums up the reports of five minutes. The values are nil when there were none.
 type Bucket struct {
@@ -33,12 +63,26 @@ type Overview struct {
 	Machine models.Machine        `json:"machine"`
 	Online  bool                  `json:"online"`
 	Latest  *models.MachineMetric `json:"latest"`
-	// Buckets covers the last 24 hours, oldest first.
+	Range   string                `json:"range"`
+	// BucketSeconds is how long each bucket lasts.
+	BucketSeconds int `json:"bucket_seconds"`
+	// Buckets covers the range, oldest first.
 	Buckets []Bucket `json:"buckets"`
 }
 
+// Summarize is the last 24 hours.
 func Summarize(ctx context.Context, machine models.Machine, now time.Time) (Overview, error) {
-	overview := Overview{Machine: machine, Buckets: make([]Bucket, buckets)}
+	return SummarizeRange(ctx, machine, now, Day)
+}
+
+func SummarizeRange(ctx context.Context, machine models.Machine, now time.Time, span Range) (Overview, error) {
+	count := span.buckets()
+	overview := Overview{
+		Machine:       machine,
+		Range:         span.Name,
+		BucketSeconds: int(span.Bucket.Seconds()),
+		Buckets:       make([]Bucket, count),
+	}
 	overview.Online = machine.LastSeenAt != nil && now.Sub(*machine.LastSeenAt) < staleAfter
 
 	latest, err := model.Query[models.MachineMetric]().
@@ -58,11 +102,11 @@ func Summarize(ctx context.Context, machine models.Machine, now time.Time) (Over
 		MemoryPercent float64
 		DiskPercent   float64
 	}
-	since := now.Add(-window).UTC()
+	since := now.Add(-span.Window).UTC()
 	// Averaged by the database: a day holds thousands of reports.
 	rows, err := db.Table("machine_metrics").
 		SelectRaw("least(floor((extract(epoch from recorded_at) - ?) / ?)::int, ?) as bucket",
-			since.Unix(), int(bucketSize.Seconds()), buckets-1).
+			since.Unix(), int(span.Bucket.Seconds()), count-1).
 		SelectRaw("count(*) as samples").
 		SelectRaw("avg(cpu_percent) as cpu_avg").
 		SelectRaw("max(cpu_percent) as cpu_max").

@@ -49,6 +49,25 @@ func TestSummaryStaysFastWithAFullWeekOfReports(t *testing.T) {
 			t.Fatal("the last bucket should hold reports")
 		}
 	}
+	day := time.Since(start)
+
+	// The longest range reads the whole week.
+	start = time.Now()
+	for _, id := range all {
+		machine, _ := machines.Server(ctx, user.ID, id)
+		week, err := machines.SummarizeRange(ctx, *machine, now, machines.Ranges[3])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(week.Buckets) != 168 {
+			t.Fatalf("%d buckets", len(week.Buckets))
+		}
+	}
+	t.Logf("ten machines, 7 days: %s", time.Since(start))
+	if time.Since(start) > 5*time.Second {
+		t.Fatalf("the week took %s", time.Since(start))
+	}
+	start = time.Now().Add(-day)
 	elapsed := time.Since(start)
 	t.Logf("ten machines, 20,160 reports each: %s", elapsed)
 	if elapsed > 3*time.Second {
