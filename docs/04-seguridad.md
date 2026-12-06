@@ -25,6 +25,15 @@ El contenedor `target` está en la red interna. Se permite con una lista explíc
 - Un sitio ajeno responde 404, para no revelar que existe.
 - Registrar una dirección interna no se rechaza: se bloquea al conectar y el sitio aparece caído.
 
+## Agente y claves de máquina
+
+- El agente envía y vigilante recibe: no se abre ningún puerto en la máquina vigilada. El agente no recibe ni ejecuta órdenes.
+- Cada equipo tiene su clave (`vgl_` y 64 caracteres aleatorios). Solo se guarda su hash SHA-256; la clave se muestra una vez, al crearla.
+- Crear una clave nueva anula la anterior al instante. Desconectar el equipo borra la máquina y sus datos.
+- `POST /api/agent/metrics` limita a 30 reportes por minuto y valida los rangos. La máquina sale de la clave, nunca del cuerpo, y la hora es la del servidor.
+- Cada usuario consulta solo sus máquinas: las consultas parten de `user_id`, y un servidor ajeno responde 404. Hay un máximo de 10 servidores por usuario.
+- El agente rechaza una dirección `http` que no sea de este mismo equipo: fuera de él, la clave solo viaja por HTTPS.
+
 ## Frontend y backend
 
 - Un solo origen: el frontend reenvía al backend, así que no se abre CORS.
