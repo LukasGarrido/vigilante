@@ -30,7 +30,7 @@ export default function LoginPage({ registration, onLogin }: Props) {
 
     return (
         <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-4">
-            <h1 className="text-3xl font-semibold">vigilante</h1>
+            <h1 className="font-display text-4xl font-bold">vigilante</h1>
             <form onSubmit={submit} className="flex flex-col gap-3">
                 {signingUp && <Field label="Nombre" name="name" autoComplete="name" required errors={fields.name} />}
                 <Field label="Correo" name="email" type="email" autoComplete="email" required errors={fields.email} />
@@ -45,14 +45,14 @@ export default function LoginPage({ registration, onLogin }: Props) {
                 {signingUp && (
                     <Field label="Repite la contraseña" name="password_confirmation" type="password" autoComplete="new-password" required />
                 )}
-                {error && Object.keys(fields).length === 0 && <p className="text-sm text-red-400">{error.message}</p>}
+                {error && Object.keys(fields).length === 0 && <p className="text-sm text-neg">{error.message}</p>}
                 <Button type="submit" disabled={busy}>
                     {signingUp ? 'Crear cuenta' : 'Entrar'}
                 </Button>
             </form>
             {registration && (
                 <Button
-                    variant="ghost"
+                    variant="secondary"
                     onClick={() => {
                         setSigningUp(!signingUp);
                         setError(null);

@@ -43,12 +43,12 @@ export default function SiteForm({ initial, submitLabel, onSubmit, onCancel }: P
                     {submitLabel}
                 </Button>
                 {onCancel && (
-                    <Button variant="ghost" onClick={onCancel}>
+                    <Button variant="secondary" onClick={onCancel}>
                         Cancelar
                     </Button>
                 )}
             </div>
-            {error && Object.keys(fields).length === 0 && <p className="w-full text-sm text-red-400">{error.message}</p>}
+            {error && Object.keys(fields).length === 0 && <p className="w-full text-sm text-neg">{error.message}</p>}
         </form>
     );
 }

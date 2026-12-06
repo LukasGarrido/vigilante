@@ -1,11 +1,101 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/syne';
+
+/* Claro por omisión; oscuro si lo pide el sistema o la persona (`data-theme` en <html>). */
+:root {
+    color-scheme: light;
+    --ground: #f0f2fd;
+    --surface: #ffffff;
+    --sunk: #e4e7fb;
+    --ink: #211c3c;
+    --ink-2: #4b3d96;
+    --hair: #cdd2f8;
+    --field: #8f8fea;
+    --button: #6a58d3;
+    --button-hover: #5c49b9;
+    --band: #322b5e;
+    --band-ink: #e4e7fb;
+    --band-muted: #afb4f2;
+    --up: #23764a;
+    --up-plane: #d6ecdf;
+    --down: #b84a3e;
+    --down-plane: #f5dbd6;
+    --info: #2b6cb0;
+    --info-plane: #dce8f6;
+    --neg: #a33d32;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        color-scheme: dark;
+        --ground: #0e0e11;
+        --surface: #1a1a1d;
+        --sunk: #252528;
+        --ink: #f0f2fd;
+        --ink-2: #afb4f2;
+        --hair: #2f2f32;
+        --band: #16161a;
+        --up-plane: #12432d;
+        --down-plane: #5c2620;
+        --info-plane: #173a66;
+        --neg: #ef9a8f;
+        --button-hover: #7b73e1;
+    }
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --ground: #0e0e11;
+    --surface: #1a1a1d;
+    --sunk: #252528;
+    --ink: #f0f2fd;
+    --ink-2: #afb4f2;
+    --hair: #2f2f32;
+    --band: #16161a;
+    --up-plane: #12432d;
+    --down-plane: #5c2620;
+    --info-plane: #173a66;
+    --neg: #ef9a8f;
+    --button-hover: #7b73e1;
+}
+
+@theme inline {
+    --font-sans: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Syne Variable', 'Outfit Variable', sans-serif;
+    --color-ground: var(--ground);
+    --color-surface: var(--surface);
+    --color-sunk: var(--sunk);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-hair: var(--hair);
+    --color-field: var(--field);
+    --color-button: var(--button);
+    --color-button-hover: var(--button-hover);
+    --color-band: var(--band);
+    --color-band-ink: var(--band-ink);
+    --color-band-muted: var(--band-muted);
+    --color-up: var(--up);
+    --color-up-plane: var(--up-plane);
+    --color-down: var(--down);
+    --color-down-plane: var(--down-plane);
+    --color-info: var(--info);
+    --color-info-plane: var(--info-plane);
+    --color-neg: var(--neg);
+    --shadow-card: 0 10px 15px -3px rgb(33 28 60 / 0.07);
+}
 
 @layer base {
     body {
-        @apply min-h-screen bg-slate-950 text-slate-100;
+        @apply min-h-screen bg-ground font-sans text-sm text-ink;
     }
 
     button {
         cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--button);
+        outline-offset: 2px;
     }
 }
