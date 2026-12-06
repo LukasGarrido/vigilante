@@ -59,7 +59,7 @@ export default function MachineCompare({ now }: Props) {
                     </select>
                 </label>
             )}
-            {selected && <MetricChart title={`CPU de ${selected.machine.name}`} buckets={selected.buckets} value={(b) => b.cpu_avg} peak={(b) => b.cpu_max} end={at} />}
+            {selected && <MetricChart title={`CPU de ${selected.machine.name}`} buckets={selected.buckets} value={(b) => b.cpu_avg} peak={(b) => b.cpu_max} end={at} bucketMs={selected.bucket_seconds * 1000} range={selected.range} />}
         </section>
     );
 }
