@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Button from '../../components/Button';
+import ConfirmDialog from '../../components/ConfirmDialog';
 import type { Site, SiteData, SiteHistory } from './api';
 import { since } from './format';
 import OutageTable from './OutageTable';
@@ -81,28 +82,24 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
                         />
                     ) : (
                         <div className="flex flex-wrap justify-end gap-2">
-                            {mode === 'delete' ? (
-                                <>
-                                    <Button variant="danger" onClick={() => void onDelete()}>
-                                        Confirmar borrado
-                                    </Button>
-                                    <Button variant="secondary" onClick={() => setMode('view')}>
-                                        Cancelar
-                                    </Button>
-                                </>
-                            ) : (
-                                <>
-                                    <Button variant="secondary" onClick={() => setMode('edit')}>
-                                        Editar
-                                    </Button>
-                                    <Button variant="danger" onClick={() => setMode('delete')}>
-                                        Borrar
-                                    </Button>
-                                </>
-                            )}
+                            <Button variant="secondary" onClick={() => setMode('edit')}>
+                                Editar
+                            </Button>
+                            <Button variant="danger" onClick={() => setMode('delete')}>
+                                Borrar
+                            </Button>
                         </div>
                     )}
                 </div>
+            )}
+
+            {mode === 'delete' && (
+                <ConfirmDialog title="¿Borrar este sitio?" confirmLabel="Borrar sitio" onConfirm={onDelete} onClose={() => setMode('view')}>
+                    <p>
+                        Se borrará <strong className="text-ink">{site.name}</strong> ({site.url}) con sus revisiones y caídas. No se puede
+                        deshacer.
+                    </p>
+                </ConfirmDialog>
             )}
         </li>
     );
