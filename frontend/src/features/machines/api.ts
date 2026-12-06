@@ -42,10 +42,20 @@ export const ranges: { name: RangeName; label: string; long: string; recent: str
     { name: '7d', label: '7 d', long: '7 días', recent: 'Últimos 7 días' },
 ];
 
+// Un proceso que el dueño eligió vigilar en el agente (-watch). Solo su nombre, nunca la línea de órdenes.
+export type MachineProcess = {
+    name: string;
+    running: boolean;
+    count: number;
+    cpu_percent: number;
+    memory_used: number;
+};
+
 export type Overview = {
     machine: Machine;
     online: boolean;
     latest: Metric | null;
+    processes: MachineProcess[];
     range: RangeName;
     // Lo que dura cada tramo de `buckets`.
     bucket_seconds: number;

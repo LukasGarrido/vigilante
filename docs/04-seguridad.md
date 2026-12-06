@@ -33,6 +33,7 @@ El contenedor `target` está en la red interna. Se permite con una lista explíc
 - `POST /api/agent/metrics` limita a 30 reportes por minuto y valida los rangos. La máquina sale de la clave, nunca del cuerpo, y la hora es la del servidor.
 - Cada usuario consulta solo sus máquinas: las consultas parten de `user_id`, y un servidor ajeno responde 404. Hay un máximo de 10 servidores por usuario.
 - Un sistema solo une máquinas y sitios del propio usuario: una máquina o un sitio ajeno se rechaza con 422 y un sistema ajeno responde 404. Los sitios se asignan con una consulta que también parte de `user_id`.
+- Procesos vigilados: el dueño elige los nombres en su máquina; vigilante no envía órdenes. El agente solo manda el nombre elegido (nunca línea de órdenes, ruta ni usuario) y el servidor lo rechaza con 422 si no es un nombre simple de hasta 40 caracteres, si hay más de 10 o repetidos, de modo que una clave filtrada no puede llenar la tabla con texto arbitrario.
 - El agente rechaza una dirección `http` que no sea de este mismo equipo: fuera de él, la clave solo viaja por HTTPS.
 
 ## Frontend y backend

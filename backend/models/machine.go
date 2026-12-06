@@ -38,3 +38,16 @@ type MachineMetric struct {
 	UptimeSeconds int64     `json:"uptime_seconds"`
 	RecordedAt    time.Time `json:"recorded_at"`
 }
+
+// MachineProcess is the last reading of a process the owner chose to watch. It carries the name the
+// owner gave, never a command line, a path or a user.
+type MachineProcess struct {
+	ID         int64     `json:"-"`
+	MachineID  int64     `json:"-"`
+	Name       string    `json:"name"`
+	Running    bool      `json:"running"`
+	Count      int       `json:"count"`
+	CpuPercent float64   `json:"cpu_percent"`
+	MemoryUsed int64     `json:"memory_used"`
+	RecordedAt time.Time `json:"recorded_at"`
+}

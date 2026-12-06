@@ -6,6 +6,7 @@ import type { Overview } from '../machines/api';
 import type { Site, SiteHistory } from '../sites/api';
 import { since } from '../sites/format';
 import type { System, SystemData } from './api';
+import ProcessList from '../machines/ProcessList';
 import CorrelationChart from './CorrelationChart';
 import SystemForm from './SystemForm';
 
@@ -43,11 +44,16 @@ export default function SystemCard({ system, sites, machines, systems, allSites,
     const [pending, setPending] = useState<SystemData | null>(null);
     const machine = machines.find((item) => item.machine.id === system.machine_id);
     const down = sites.filter((site) => site.status === 'down');
-    const state = down.length ? { label: `${down.length} ${down.length === 1 ? 'sitio caído' : 'sitios caídos'}`, tone: 'border-down bg-surface' } : sites.length ? { label: 'Todo en orden', tone: 'border-up bg-up-plane' } : { label: 'Sin sitios', tone: 'border-field bg-sunk' };
+    const stopped = machine?.online ? machine.processes.filter((process) => !process.running) : [];
+    const trouble = [
+        down.length && `${down.length} ${down.length === 1 ? 'sitio caído' : 'sitios caídos'}`,
+        stopped.length && `${stopped.length} ${stopped.length === 1 ? 'proceso detenido' : 'procesos detenidos'}`,
+    ].filter(Boolean);
+    const state = trouble.length ? { label: trouble.join(' · '), tone: 'border-down bg-surface' } : sites.length ? { label: 'Todo en orden', tone: 'border-up bg-up-plane' } : { label: 'Sin sitios', tone: 'border-field bg-sunk' };
     const cpu = machine?.buckets.map((bucket) => bucket.cpu_avg) ?? [];
 
     return (
-        <li className={`flex flex-col gap-3 rounded-lg border p-4 shadow-card ${down.length ? 'border-down bg-down-plane' : 'border-hair bg-surface'}`}>
+        <li className={`flex flex-col gap-3 rounded-lg border p-4 shadow-card ${trouble.length ? 'border-down bg-down-plane' : 'border-hair bg-surface'}`}>
             <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex flex-wrap items-center gap-3 text-left">
                 <span className={`rounded border px-2 text-xs leading-5 font-semibold ${state.tone}`}>{state.label}</span>
                 <span className="min-w-40 flex-1">
@@ -100,6 +106,7 @@ export default function SystemCard({ system, sites, machines, systems, allSites,
                                     ))}
                                 </ul>
                             )}
+                            {machine && <ProcessList processes={machine.processes} online={machine.online} />}
                             {machine && sites.length > 0 ? (
                                 <CorrelationChart latency={averageLatency(sites.map((site) => histories[site.id]))} cpu={cpu} end={at} />
                             ) : (

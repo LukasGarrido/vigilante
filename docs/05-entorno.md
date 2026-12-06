@@ -117,6 +117,8 @@ $env:VIGILANTE_KEY = '<la clave>'
 
 `-once` mide y muestra los datos sin enviarlos; `-every` cambia el intervalo (30 s por defecto). Fuera de este equipo, `-url` debe ser `https`.
 
+`-watch nginx,postgres` (o `VIGILANTE_WATCH`) vigila procesos por nombre: el agente envía si están en marcha, cuántos son, su CPU y su memoria. Solo se admiten nombres (letras, números, punto, guion y guion bajo; hasta 10), nunca rutas ni argumentos, y el agente solo envía el nombre que le diste, no la línea de órdenes ni el usuario del proceso. En Windows se ignora el `.exe`. Se ve en la tarjeta del sistema que use esa máquina.
+
 ## Tareas programadas
 
 Definidas en `backend/commands/schedule.go`:

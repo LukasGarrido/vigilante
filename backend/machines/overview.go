@@ -63,7 +63,9 @@ type Overview struct {
 	Machine models.Machine        `json:"machine"`
 	Online  bool                  `json:"online"`
 	Latest  *models.MachineMetric `json:"latest"`
-	Range   string                `json:"range"`
+	// Processes are the last reading of what the owner chose to watch. Empty when nothing is watched.
+	Processes []models.MachineProcess `json:"processes"`
+	Range     string                  `json:"range"`
 	// BucketSeconds is how long each bucket lasts.
 	BucketSeconds int `json:"bucket_seconds"`
 	// Buckets covers the range, oldest first.
@@ -82,6 +84,7 @@ func SummarizeRange(ctx context.Context, machine models.Machine, now time.Time, 
 		Range:         span.Name,
 		BucketSeconds: int(span.Bucket.Seconds()),
 		Buckets:       make([]Bucket, count),
+		Processes:     []models.MachineProcess{},
 	}
 	overview.Online = machine.LastSeenAt != nil && now.Sub(*machine.LastSeenAt) < staleAfter
 
@@ -93,6 +96,12 @@ func SummarizeRange(ctx context.Context, machine models.Machine, now time.Time, 
 	if len(latest) > 0 {
 		overview.Latest = &latest[0]
 	}
+
+	processes, err := model.Query[models.MachineProcess]().WhereEq("machine_id", machine.ID).OrderBy("name").Get(ctx)
+	if err != nil {
+		return Overview{}, err
+	}
+	overview.Processes = append(overview.Processes, processes...)
 
 	type row struct {
 		Bucket        int

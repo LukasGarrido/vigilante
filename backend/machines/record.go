@@ -21,6 +21,16 @@ type Report struct {
 	Hostname      string
 	Platform      string
 	Cores         int
+	Processes     []ProcessReport
+}
+
+// ProcessReport is one process the owner chose to watch, by the name they gave.
+type ProcessReport struct {
+	Name       string
+	Running    bool
+	Count      int
+	CpuPercent float64
+	MemoryUsed int64
 }
 
 // Record saves a report and notes that the machine was seen.
@@ -40,6 +50,10 @@ func Record(ctx context.Context, machine *models.Machine, report Report, now tim
 			return err
 		}
 
+		if err := replaceProcesses(ctx, machine.ID, report.Processes, metric.RecordedAt); err != nil {
+			return err
+		}
+
 		machine.LastSeenAt = &metric.RecordedAt
 		machine.Hostname = textOrNil(report.Hostname)
 		machine.Platform = textOrNil(report.Platform)
@@ -55,6 +69,24 @@ func Record(ctx context.Context, machine *models.Machine, report Report, now tim
 
 		return err
 	})
+}
+
+// replaceProcesses keeps only the latest reading: what the agent no longer watches disappears.
+func replaceProcesses(ctx context.Context, machineID int64, reports []ProcessReport, at time.Time) error {
+	if _, err := db.Table("machine_processes").WhereEq("machine_id", machineID).Delete(ctx); err != nil {
+		return err
+	}
+	for _, p := range reports {
+		row := models.MachineProcess{
+			MachineID: machineID, Name: p.Name, Running: p.Running, Count: p.Count,
+			CpuPercent: p.CpuPercent, MemoryUsed: p.MemoryUsed, RecordedAt: at,
+		}
+		if err := model.Create(ctx, &row); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func textOrNil(text string) *string {

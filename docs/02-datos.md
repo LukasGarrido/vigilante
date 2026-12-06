@@ -86,6 +86,19 @@ Agrupa una máquina y sitios del usuario. Hasta 20 por usuario.
 
 Los sitios del sistema son los que tienen su `id` en `sites.system_id`.
 
+## `machine_processes`
+
+La última lectura de cada proceso que el dueño vigila en una máquina (`-watch` del agente). No guarda historial: cada reporte reemplaza las filas anteriores, así que la tabla no crece y no necesita poda.
+
+| Campo | Notas |
+|---|---|
+| `id` | |
+| `machine_id` | Se borra junto con la máquina |
+| `name` | El nombre que dio el dueño, solo letras, números, punto, guion y guion bajo. Único por máquina |
+| `running`, `count` | Si está en marcha y cuántos procesos con ese nombre hay |
+| `cpu_percent`, `memory_used` | Suma de esos procesos; la CPU va de 0 a 100 sobre el total de la máquina |
+| `recorded_at` | Hora del servidor |
+
 ## `machine_metrics`
 
 Una fila por reporte del agente (cada 30 segundos). Una tarea diaria borra las de más de 7 días.

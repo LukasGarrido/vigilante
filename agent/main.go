@@ -34,17 +34,25 @@ type report struct {
 	Hostname      string  `json:"hostname"`
 	Platform      string  `json:"platform"`
 	Cores         int     `json:"cores"`
+
+	Processes []processReport `json:"processes,omitempty"`
 }
 
 func main() {
 	server := flag.String("url", os.Getenv("VIGILANTE_URL"), "vigilante address, e.g. https://vigilante.example.com")
 	every := flag.Duration("every", 30*time.Second, "time between reports")
 	once := flag.Bool("once", false, "measure, print and exit without sending")
+	watch := flag.String("watch", os.Getenv("VIGILANTE_WATCH"), "names of the processes to watch, e.g. nginx,postgres (names only: no paths or arguments)")
 	flag.Parse()
 	key := os.Getenv("VIGILANTE_KEY")
 
+	watched, err := newWatcher(*watch)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	if *once {
-		data, err := measure()
+		data, err := measure(watched)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -68,7 +76,7 @@ func main() {
 	client := &http.Client{Timeout: 15 * time.Second}
 	log.Printf("enviando a %s cada %s", endpoint.Host, *every)
 	for {
-		if err := send(ctx, client, endpoint, key); err != nil {
+		if err := send(ctx, client, endpoint, key, watched); err != nil {
 			log.Printf("no se pudo enviar: %v", err)
 		}
 		select {
@@ -107,8 +115,8 @@ func isLocal(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-func send(ctx context.Context, client *http.Client, endpoint *url.URL, key string) error {
-	data, err := measure()
+func send(ctx context.Context, client *http.Client, endpoint *url.URL, key string, watched *watcher) error {
+	data, err := measure(watched)
 	if err != nil {
 		return err
 	}
@@ -137,7 +145,8 @@ func send(ctx context.Context, client *http.Client, endpoint *url.URL, key strin
 	return nil
 }
 
-func measure() (report, error) {
+func measure(watched *watcher) (report, error) {
+	watched.prime()
 	// Blocks for a second: CPU use is a difference between two readings.
 	cpuPercent, err := cpu.Percent(time.Second, false)
 	if err != nil || len(cpuPercent) == 0 {
@@ -167,6 +176,7 @@ func measure() (report, error) {
 		Hostname:      info.Hostname,
 		Platform:      runtime.GOOS,
 		Cores:         cores,
+		Processes:     watched.read(),
 	}, nil
 }
 
