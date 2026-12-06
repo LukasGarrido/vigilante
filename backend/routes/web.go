@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/history"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/sites"
@@ -24,6 +25,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	api.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Delete("/session", sessions.Destroy)
+		route.Get("/history", history.Index)
 		route.Get("/sites", sites.Index)
 		route.Post("/sites", sites.Store)
 		route.Put("/sites/{site}", sites.Update)
