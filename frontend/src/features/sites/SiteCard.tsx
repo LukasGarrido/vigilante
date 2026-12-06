@@ -67,7 +67,7 @@ export default function SiteCard({ site, history, now, onUpdate, onDelete }: Pro
                     {history && (
                         <>
                             <Details metrics={history.metrics} />
-                            <ResponseChart buckets={history.buckets} />
+                            <ResponseChart buckets={history.buckets} now={now} />
                             <OutageTable outages={history.outages} now={now} />
                         </>
                     )}
