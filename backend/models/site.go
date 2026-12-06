@@ -11,6 +11,8 @@ type Site struct {
 	LastCheckedAt  *time.Time `json:"last_checked_at"`
 	LastStatusCode *int       `json:"last_status_code"`
 	LastResponseMs *int       `json:"last_response_ms"`
-	CreatedAt      time.Time  `json:"created_at"`
-	UpdatedAt      time.Time  `json:"updated_at"`
+	// The system the site belongs to, if any.
+	SystemID  *int64    `json:"system_id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }

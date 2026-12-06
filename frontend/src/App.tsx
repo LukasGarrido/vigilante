@@ -40,7 +40,7 @@ function Panel({ user, reverbKey, onLogout }: PanelProps) {
             {section === '/' && <DashboardPage user={user} reverbKey={reverbKey} onLogout={onLogout} />}
             {section === '/computer' && <ComputerPage onLogout={onLogout} />}
             {section === '/servers' && <ServersPage onLogout={onLogout} />}
-            {section === '/systems' && <SystemsPage />}
+            {section === '/systems' && <SystemsPage onLogout={onLogout} />}
         </Shell>
     );
 }

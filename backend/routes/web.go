@@ -18,6 +18,7 @@ import (
 	"app/handlers/servers"
 	"app/handlers/sessions"
 	"app/handlers/sites"
+	"app/handlers/systems"
 )
 
 // Web holds everything that needs the session. These routes live under /api so
@@ -42,6 +43,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/servers", servers.Store)
 		route.Delete("/servers/{server}", servers.Destroy)
 		route.Post("/servers/{server}/key", serverkeys.Store)
+		route.Get("/systems", systems.Index)
+		route.Post("/systems", systems.Store)
+		route.Put("/systems/{system}", systems.Update)
+		route.Delete("/systems/{system}", systems.Destroy)
 		route.Get("/sites", sites.Index)
 		route.Post("/sites", sites.Store)
 		route.Put("/sites/{site}", sites.Update)
