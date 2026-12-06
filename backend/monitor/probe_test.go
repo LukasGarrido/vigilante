@@ -68,3 +68,60 @@ func TestProbeReportsFailures(t *testing.T) {
 		}
 	}
 }
+
+func TestProbeConfirmedRetriesAMomentaryFailure(t *testing.T) {
+	old := RetryDelay
+	RetryDelay = time.Millisecond
+	t.Cleanup(func() { RetryDelay = old })
+
+	var calls int
+	server, client := testServer(t, func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		if calls == 1 {
+			w.WriteHeader(http.StatusBadGateway)
+		}
+	})
+
+	result := ProbeConfirmed(context.Background(), client, server.URL)
+
+	if !result.Up || calls != 2 {
+		t.Fatalf("up=%v calls=%d, want up after 2 calls", result.Up, calls)
+	}
+}
+
+func TestProbeConfirmedRetriesATimeoutAndStaysDownIfItRepeats(t *testing.T) {
+	old := RetryDelay
+	RetryDelay = time.Millisecond
+	t.Cleanup(func() { RetryDelay = old })
+
+	var calls int
+	server, client := testServer(t, func(http.ResponseWriter, *http.Request) {
+		calls++
+		time.Sleep(400 * time.Millisecond)
+	})
+
+	result := ProbeConfirmed(context.Background(), client, server.URL)
+
+	if result.Up || calls != 2 || result.Error == nil || *result.Error != "timeout" {
+		t.Fatalf("result=%+v calls=%d, want down by timeout after 2 calls", result, calls)
+	}
+}
+
+func TestProbeConfirmedDoesNotRetryAnswersThatAreNotHiccups(t *testing.T) {
+	old := RetryDelay
+	RetryDelay = time.Millisecond
+	t.Cleanup(func() { RetryDelay = old })
+
+	var calls int
+	server, client := testServer(t, func(w http.ResponseWriter, _ *http.Request) {
+		calls++
+		w.WriteHeader(http.StatusNotFound)
+	})
+	if result := ProbeConfirmed(context.Background(), client, server.URL); result.Up || calls != 1 {
+		t.Fatalf("404: up=%v calls=%d, want down after 1 call", result.Up, calls)
+	}
+
+	if result := ProbeConfirmed(context.Background(), client, "http://127.0.0.1:1/"); result.Up || result.Error == nil || *result.Error != "blocked address" {
+		t.Fatalf("blocked address: %+v", result)
+	}
+}

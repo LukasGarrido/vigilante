@@ -41,6 +41,36 @@ func Probe(ctx context.Context, client *http.Client, rawURL string) Result {
 	return result
 }
 
+// RetryDelay is how long to wait before the second try of a failed check.
+var RetryDelay = 2 * time.Second
+
+// ProbeConfirmed is Probe with one more try when the first one failed in a way that is often
+// momentary: a timeout, a lost connection, a DNS hiccup or a 5xx answer. The second result is
+// the one that counts, so a site is only down if it failed twice in a row. A 4xx answer, a blocked
+// address or an invalid URL are answers, not hiccups, and are not retried.
+func ProbeConfirmed(ctx context.Context, client *http.Client, rawURL string) Result {
+	result := Probe(ctx, client, rawURL)
+	if result.Up || !transient(result) {
+		return result
+	}
+
+	select {
+	case <-ctx.Done():
+		return result
+	case <-time.After(RetryDelay):
+	}
+
+	return Probe(ctx, client, rawURL)
+}
+
+func transient(result Result) bool {
+	if result.StatusCode != nil {
+		return *result.StatusCode >= 500
+	}
+
+	return result.Error != nil && (*result.Error == "timeout" || *result.Error == "connection failed" || *result.Error == "dns error")
+}
+
 func fetch(ctx context.Context, client *http.Client, rawURL string) (int, error) {
 	if err := CheckURL(rawURL); err != nil {
 		return 0, errInvalidURL
