@@ -130,5 +130,7 @@ compose.yaml
 ## Panel
 
 - **Historial.** `GET /api/history` devuelve, por sitio, 48 tramos de media hora y las 5 últimas caídas. La base de datos suma las revisiones. El frontend lo vuelve a pedir tras las revisiones que llegan en vivo.
-- **Estilo.** Los colores son variables CSS en `frontend/src/index.css`, con tema claro y oscuro. Manda lo elegido con "Cambiar tema" (se guarda en el navegador) y, si no, el sistema.
+- **Estilo.** Los colores son variables CSS en `frontend/src/index.css`, con tema claro y oscuro. Manda lo elegido con el botón de tema (se guarda en el navegador) y, si no, el sistema.
+- **Efectos.** El tema nuevo se abre en círculo desde su botón (icono de sol o luna, también en la pantalla de entrada); la barra lateral se oculta con una transición y en pantallas angostas queda tras el botón "Menú"; los botones y campos cambian con suavidad. Con "reducir movimiento" activado no hay animaciones.
+- **Esperas.** En las acciones de la persona (guardar, borrar, entrar) aparece una barra fina a los 150 ms, el contenido se atenúa a los 500 ms y a los 3 s sale un aviso. Las lecturas automáticas no avisan.
 - **Fuentes.** Outfit y Syne (licencia OFL) vienen de los paquetes `@fontsource-variable` y las sirve el propio frontend.
